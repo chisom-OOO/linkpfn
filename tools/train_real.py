@@ -1,6 +1,6 @@
 """Trains on real prices with hindsight answers, using Bitfinex before July 2018 only.
 python tools/train_real.py PATH_TO/fromBitFinex
-Writes linkpfn/linkpfn-real.pt (starts from the simulator-trained network), results/control-scratch.pt (same recipe, no simulator) and the small models used as rivals."""
+Writes results/linkpfn-real.pt (starts from the simulator-trained network), results/control-scratch.pt (same recipe, no simulator) and the small models used as rivals."""
 import json, os, sys
 import numpy as np, torch, torch.nn.functional as F
 from sklearn.linear_model import LogisticRegression
@@ -22,7 +22,7 @@ def fit(net, steps, lr, path):
         x = torch.randint(len(R), (32,), generator=g); loss = F.binary_cross_entropy_with_logits(net(E[0][x], E[1][x], E[2][x], n)[:, off], L[x][:, off]); opt.zero_grad(); loss.backward(); torch.nn.utils.clip_grad_norm_(net.parameters(), 1.); opt.step()
         with torch.no_grad(): torch._foreach_lerp_(ema, list(net.parameters()), .02 if i > 50 else .2)
     torch.save(dict(state=dict(zip([k for k, _ in net.named_parameters()], ema)), cfg=net.cfg, steps=steps, windows=len(R)), path); print('saved', path, flush=True)
-fit(load(), 600, 3e-4, 'linkpfn/linkpfn-real.pt'); torch.manual_seed(0); fit(LinkNet(), 600, 2e-3, 'results/control-scratch.pt')
+fit(load(), 600, 3e-4, 'results/linkpfn-real.pt'); torch.manual_seed(0); fit(LinkNet(), 600, 2e-3, 'results/control-scratch.pt')
 idle = (R == 0).float().mean(-1); I3 = [(idle[:, :, None] - idle[:, None, :])[:, off], idle[:, :, None].expand(-1, N, N)[:, off], idle[:, None, :].expand(-1, N, N)[:, off]]       # how often each price does not move: follower minus leader, follower, leader
 out = {}
 for l in range(4):

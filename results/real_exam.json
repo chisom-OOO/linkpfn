@@ -9,7 +9,7 @@
   0.027205882593989372
  ],
  "methods": {
-  "rule: the rarely traded one follows": {
+  "rule: the one that moves less often follows": {
    "auc": {
     "lags 1-3": 0.6752791012347495,
     "lag 1": 0.7201453032757571,
@@ -81,7 +81,7 @@
     "pull-back": 0.07207207207207207
    }
   },
-  "every test + trading activity, fitted": {
+  "every test + how often each moves, fitted": {
    "auc": {
     "lags 1-3": 0.8698564023636226,
     "lag 1": 0.7670469454601084,
@@ -119,7 +119,7 @@
   }
  },
  "versus": {
-  "rule: the rarely traded one follows": {
+  "rule: the one that moves less often follows": {
    "lag 1": [
     0.09231018227243304,
     0.013527080451436094,
@@ -170,7 +170,7 @@
     0.06730188306309902
    ]
   },
-  "every test + trading activity, fitted": {
+  "every test + how often each moves, fitted": {
    "lag 1": [
     0.045408540088081706,
     0.014256767048312888,
@@ -283,7 +283,7 @@
    ],
    "pull-back calibration": 0.004248050663633929
   },
-  "every test + trading activity, fitted": {
+  "every test + how often each moves, fitted": {
    "lead-lag 0.8": [
     0.8392857313156128,
     224

@@ -2,7 +2,7 @@
 
 # LinkPFN
 
-**Which prices lead, and which get pulled back? A small network that learned the answer from two million simulated markets.**
+**Can a network learn which prices lead, and which get pulled back, from two million simulated markets? In simulation, yes. On real prices, not well enough.**
 
 [Live demo](https://chisom-ooo.github.io/linkpfn/) &nbsp; [Paper (PDF)](paper/linkpfn.pdf) &nbsp; ![tests](https://github.com/chisom-OOO/linkpfn/actions/workflows/test.yml/badge.svg)
 
@@ -23,14 +23,26 @@ Held-out simulated markets, six assets, 1,000 ticks. When it says 80%, about 80%
 
 <img src="assets/simulated.png" width="100%" alt="LinkPFN finds more links than the best standard test at every window length, and its probabilities match how often links are real.">
 
-## On real prices, only half of it holds up
+## On real prices, a one-line rule beats it
 
-We tested it on one-minute crypto prices from mid-2018 to 2021. There is no answer sheet for a real market, so every method was marked on what happened next. (One early look at this period helped shape the simulator, so treat it as a fair test, not a perfect one.)
+There is no answer sheet for a real market, so every method reads 1,000 minutes of crypto prices and is marked on what the next 20,000 minutes show. Scores below are AUC for one-minute lead-lag links, where 0.5 is guessing.
 
-<img src="assets/crypto.png" width="52%" alt="Lead-lag: ahead of two regressions, level with Granger. Pull-back: behind a single regression.">
+| | 2018 to 2021 | 2025 to 2026 |
+|---|---:|---:|
+| Rule: the coin whose price moves less often follows | @ORule@ | **@NRule@** |
+| Granger test | @OGr@ | @NGr@ |
+| All tests and the rule, fitted together | @OFit@ | @NFit@ |
+| LinkPFN, simulator only (the released weights) | @OSim@ | @NSim@ |
+| Same network, real prices only | **@OCtl@** | @NCtl@ |
+| Same network, simulator then real prices | **@ONet@** | @NNet@ |
 
-- **Lead-lag carries over.** It beats two regression tests and is level with a pairwise Granger test (AUC @ELL@ against @EG@). Its links also forecast the next 1,000 minutes better than keeping every statistically significant one, though a tuned lasso does better still.
-- **Pull-back does not.** Of the pull-backs it called over 80% likely, @EPBhold@% kept working. **Don't trade its pull-back probabilities on crypto.**
+<img src="assets/real.png" width="50%" alt="Trained on both, LinkPFN beats every test in 2018 to 2021 but falls behind the one-line rule and the fitted tests in 2025 to 2026.">
+
+- **Simulation alone doesn't carry over.** The released network trails Granger in both periods, and its pull-back links don't hold up: @OPSim@% to @NPSim@% of those it called over 80% likely kept working.
+- **Training on older real prices looked like the fix.** It beat every test in 2018 to 2021. By 2025 the lead was gone.
+- **The simulator still helped.** When the market changed, the network that had started in simulation kept more of its skill than one trained on real prices alone (@NNet@ against @NCtl@).
+
+If you test for lead-lag links on short-interval prices, try the one-line rule first. **Don't trade on this network's output.**
 
 ## Use it
 
@@ -44,7 +56,7 @@ from linkpfn import detect
 for link in detect(prices):          # one row per tick, one column per asset, 150 to 2,000 rows
     print(link)
 
-# Link(source='BTC', target='LTC', kind='lead-lag', lag=1, probability=0.97)
+# for example: Link(source='A', target='B', kind='lead-lag', lag=2, probability=0.93)
 ```
 
 `probabilities(prices)` returns the full table: target, source, then lead-lag at 1, 2 and 3 ticks and pull-back.
@@ -68,11 +80,11 @@ Causal Pretraining was not trained on prices, so this shows how far a general mo
 
 ## When not to trust it
 
-- **Your market is unlike the simulator.** The probabilities are only as good as that match. Check them on your own history first.
-- **Followers take longer than three ticks.** It only looks at lags of one to three.
-- **Strong one-tick links** are occasionally reported at two ticks as well.
-- **We set pass marks before training, and it missed three of the five.** On our first, simpler simulator it finds @KLL@% of lead-lag links against @KLLb@% for a joint regression, short of the 5-point lead we asked for. Details are in the paper.
-- **A link is not a profit.** Nothing here includes trading costs.
+- **On real prices.** See above. The probabilities are only right for markets like the simulator.
+- **When followers take longer than three ticks.** It only looks at lags of one to three.
+- **When you need a profit.** Nothing here includes trading costs.
+
+We set pass marks before testing. On our first, simpler simulator it missed three of five: it finds @KLL@% of lead-lag links against @KLLb@% for a joint regression, short of the 5-point lead we asked for. It also missed the mark we set for 2025 to 2026. The paper has the details.
 
 ## Reproduce it
 
@@ -81,8 +93,9 @@ pip install ".[research]"
 python tools/train.py 90 --out mine.pt   # about 90 minutes on two CPU cores
 python tools/evaluate_sim.py             # the simulated benchmark
 python tools/kill_test.py                # the pass marks we set first
-python tools/real_crypto.py PATH/fromBitFinex exam
-python tools/real_crypto.py binance 2025-01:2026-11     # the same exam on fresh prices
+python tools/train_real.py PATH/fromBitFinex            # the two networks trained on real prices
+python tools/real_crypto.py PATH/fromBitFinex exam      # 2018 to 2021
+python tools/real_crypto.py binance 2025-01:2026-11     # 2025 to 2026, downloads the prices
 ```
 
 The Bitfinex files come from [this repository](https://github.com/Vitaly007/Bitfinex-historical-data-AND-CryptoCompare-historical-data) and are not copied here. The released weights were trained in two sittings, the first on a slightly earlier simulator. Every number above is read from [`results/`](results) by `tools/collect.py`.

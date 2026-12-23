@@ -10,3 +10,6 @@ paper/*.out
 paper/*.fls
 paper/*.fdb_latexmk
 paper/*.synctex.gz
+results/real_binance.json
+results/real_tune.json
+linkpfn/linkpfn-real.pt
