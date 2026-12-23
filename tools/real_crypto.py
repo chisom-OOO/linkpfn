@@ -1,82 +1,58 @@
-"""Real one-minute crypto closes. Nobody knows the true links here, so each method reads one 1,000-minute window and is marked on what happens afterwards:
-  lead-lag   does the link show up in a regression on the NEXT 20,000 minutes (|t| > 5)? The marking test is the standard one, on 20 times the data.
-  pull-back  does the same gap, measured from its OLD average, keep closing over the next 1,000 minutes (t < -3)? Centring on the new
-             average instead would make random walks look pulled back.
-  forecast   keep only the links a method picks, fit by least squares, forecast the next 1,000 minutes.
-python tools/real_crypto.py PATH_TO/fromBitFinex [tune|exam]
-python tools/real_crypto.py binance 2026-07:2026-11"""
-import glob, json, os, sys
+"""Scores every method on real one-minute crypto prices, marked on what happened afterwards (see real_data.py).
+python tools/real_crypto.py PATH_TO/fromBitFinex [tune|exam]     tune = before July 2018, exam = after
+python tools/real_crypto.py binance 2025-01:2026-11"""
+import json, os, sys, warnings
 import numpy as np, pandas as pd, torch
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
-from linkpfn.load import load; from linkpfn.baselines import names; from linkpfn.score import hit, auc
-from linkpfn.model import evidence
-W, LONG, N, MINTRADE = 1000, 20000, 6, .8
-part = sys.argv[2] if len(sys.argv) > 2 else 'exam'; CUT = pd.Timestamp('2018-07-01').value // 10 ** 6     # 'tune' = before July 2018, 'exam' = after
-def bitfinex(root):
-    P = pd.DataFrame({d: pd.concat([pd.read_csv(f, sep='\t', usecols=['MTS', 'CLOSE']) for f in glob.glob(f'{root}/{d}/{d}_*_USD.csv')]).drop_duplicates('MTS').set_index('MTS').CLOSE for d in sorted(os.listdir(root))}); return P.reindex(np.arange(P.index.min() // 60000, P.index.max() // 60000 + 1) * 60000)
-def binance(span, coins='BTC ETH XRP LTC EOS ADA BNB SOL DOGE LINK AVAX DOT'.split()):
-    """Free monthly files from data.binance.vision. A minute with no trades counts as not seen."""
-    import io, urllib.error, urllib.request, zipfile
-    a, b = span.split(':'); S = {}
-    for c in coins:
-        x = []
-        for m in pd.period_range(a, b, freq='M'):
-            f = f'data/{c}USDT-1m-{m}.zip'; os.makedirs('data', exist_ok=True)
-            try:
-                if not os.path.exists(f): q = urllib.request.urlopen(f'https://data.binance.vision/data/spot/monthly/klines/{c}USDT/1m/{c}USDT-1m-{m}.zip').read(); open(f, 'wb').write(q)
-            except urllib.error.HTTPError: print('no file for', c, m); continue
-            with zipfile.ZipFile(f) as z: k = pd.read_csv(io.BytesIO(z.read(z.namelist()[0])), header=None)
-            k = k[pd.to_numeric(k[0], errors='coerce').notna()].astype(float); k[0] = np.where(k[0] > 1e14, k[0] // 1000, k[0]); x.append(k[k[5] > 0].set_index(0)[4])
-        if x: S[c] = pd.concat(x); S[c].index = S[c].index.astype('int64'); print(c, len(S[c]), 'minutes', flush=True)
-    P = pd.DataFrame(S); return P.reindex(np.arange(P.index.min() // 60000, P.index.max() // 60000 + 1) * 60000)
-if sys.argv[1] == 'binance': P = binance(part); part = 'binance'
-else:
-    pk = os.path.join(sys.argv[1], '..', 'crypto1m.pkl'); P = pd.read_pickle(pk) if os.path.exists(pk) else bitfinex(sys.argv[1]); P.to_pickle(pk)
-seen = P.notna().to_numpy(); lp = np.log(P.ffill().to_numpy()); r = np.diff(lp, axis=0, prepend=np.nan); coins = list(P.columns)
-def regress(y, X):
-    G = X.T @ X; H = np.linalg.inv(G + 1e-8 * np.trace(G) / len(G) * np.eye(len(G))); w = H @ X.T @ y; e = y - X @ w; return w, w / np.sqrt((e @ e) / len(y) * np.diag(H))
-def lagged(z): return np.concatenate([z[:, 2:-1], z[:, 1:-2], z[:, :-3]]).T
-net = load(); rng = np.random.default_rng(0); Rs, Ls, Lp, when, fut, mask = [], [], [], [], [], []
-for s in range(1, len(P) - W - LONG, W):
-    if part == 'tune' and P.index[s] + (W + LONG) * 60000 > CUT or part == 'exam' and P.index[s] < CUT: continue
-    ok = [c for c in range(len(coins)) if seen[s:s + 2 * W, c].mean() >= MINTRADE and seen[s:s + W + LONG, c].mean() >= .6 * MINTRADE and np.isfinite(r[s:s + W + LONG, c]).all() and seen[s - 1::-1, c][:5000].any()]
-    if len(ok) < N: continue
-    c = np.sort(rng.choice(ok, N, False)); R = r[s:s + W, c].T; F = r[s + W:s + W + LONG, c].T
-    sd = F.std(1, keepdims=True); z = np.clip(F / sd, -10, 10); X = lagged(z); t = np.stack([regress(z[j, 3:], X)[1] for j in range(N)])   # target, lag*N+source
-    lab = np.zeros((N, N, 4)); lab[..., :3] = (np.abs(t.reshape(N, 3, N)) > 5).transpose(0, 2, 1)
-    p = np.cumsum(R / R.std(1, keepdims=True), 1); f1 = F[:, :W]; q = p[:, -1:] + np.cumsum(f1 / R.std(1, keepdims=True), 1); full = np.concatenate([p, q], 1); m = p.mean(1, keepdims=True)
-    for j in range(N):
-        for i in range(N):
-            if i == j: continue
-            b = ((p[j] - m[j]) @ (p[i] - m[i])) / ((p[i] - m[i]) @ (p[i] - m[i])); g = (full[j] - m[j]) - b * (full[i] - m[i]); g = g[W - 1:-1]; y = f1[j] / R[j].std(); w = g @ y / (g @ g); lab[j, i, 3] = w / np.sqrt(((y - w * g) @ (y - w * g)) / W / (g @ g)) < -3
-    Rs.append(R / R.std(1, keepdims=True)); Ls.append(lab); fut.append(np.concatenate([R[:, -3:], f1], 1) / R.std(1, keepdims=True)); when.append(P.index[s])
-R = torch.tensor(np.stack(Rs), dtype=torch.float32); L = np.stack(Ls); fut = np.stack(fut); M = len(R); print(M, 'windows,', pd.to_datetime(when[0], unit='ms').date(), 'to', pd.to_datetime(when[-1], unit='ms').date(), '| share of links that hold up:', L[:, ~np.eye(N, dtype=bool)].mean((0, 1)).round(3))
-p, t = net.probs(R); S = names(t, R); S['network'] = p; off = ~np.eye(N, dtype=bool); S = {k: v.numpy()[:, off] for k, v in S.items()}; Y = L[:, off]; res = dict(windows=M, start=str(pd.to_datetime(when[0], unit='ms').date()), end=str(pd.to_datetime(when[-1], unit='ms').date()), base=Y.mean((0, 1)).tolist())
-blocks = np.arange(M) // 20; B = blocks.max() + 1; brng = np.random.default_rng(1); draws = [np.concatenate([np.where(blocks == b)[0] for b in brng.integers(0, B, B)]) for _ in range(300)]
-for nm, s in (('lead-lag', slice(0, 3)), ('pull-back', slice(3, 4))):
-    A = {k: auc(v[..., s].ravel(), Y[..., s].ravel()) for k, v in S.items()}; H = {k: hit(v[..., s].ravel(), Y[..., s].ravel()) for k, v in S.items()}; res[nm] = {}
-    for k in S:
-        d = [auc(S['network'][i][..., s].ravel(), Y[i][..., s].ravel()) - auc(S[k][i][..., s].ravel(), Y[i][..., s].ravel()) for i in draws]; lo, hi = np.percentile(d, [2.5, 97.5]); res[nm][k] = dict(auc=A[k], hit=H[k], network_minus=[float(np.mean(d)), float(lo), float(hi)]); print(f"  {nm:9s} {k:40s} auc {A[k]:.3f} hit {H[k]:.3f}  network ahead by {A['network'] - A[k]:+.3f} [{lo:+.3f},{hi:+.3f}]")
-# calibration against what held up
-pr = S['network']; print('  of links called over 80% likely, share that held up: lead-lag', round(float(Y[..., :3][pr[..., :3] > .8].mean()), 3), 'n', int((pr[..., :3] > .8).sum()), '| pull-back', round(float(Y[..., 3][pr[..., 3] > .8].mean()), 3), 'n', int((pr[..., 3] > .8).sum()))
-# forecasting
-from sklearn.linear_model import LassoCV
-import warnings; warnings.filterwarnings('ignore')
-def bh(z, q=.05):
-    from scipy.stats import norm
-    pv = 2 * norm.sf(np.abs(z)); o = np.argsort(pv); k = np.where(pv[o] <= q * np.arange(1, len(pv) + 1) / len(pv))[0]; m = np.zeros(len(pv), bool); m[o[:k[-1] + 1] if len(k) else []] = True; return m
-full = {k: v for k, v in names(t, R).items()}; full['network'] = p; raw = t['raw']['joint'].numpy(); E = {k: np.zeros((M, N)) for k in ('nothing', 'all lags', 'significant (false discovery 5%)', 'lasso', 'network > 50%')}; C = {k: np.zeros((M, N)) for k in E}
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..')); sys.path.insert(0, os.path.dirname(__file__)); warnings.filterwarnings('ignore')
+from real_data import bitfinex, binance, windows, lagged, CUT, N
+from linkpfn.load import load; from linkpfn.baselines import names; from linkpfn.score import hit, auc, calibration
+part = sys.argv[2] if len(sys.argv) > 2 else 'exam'
+if sys.argv[1] == 'binance': D = windows(binance(part), past=True); part = 'binance'
+else: D = windows(bitfinex(sys.argv[1]), start=None if part == 'tune' else CUT, stop=CUT if part == 'tune' else None, past=True)
+R = torch.tensor(D['R']); M = len(R); off = ~np.eye(N, dtype=bool); Y = D['L'][:, off]; day = lambda t: str(pd.to_datetime(t, unit='ms').date()); print(f"{M} windows, {day(D['start'][0])} to {day(D['start'][-1])} | share of candidates that are real: lag 1 {Y[..., 0].mean():.3f}, lag 2 {Y[..., 1].mean():.3f}, lag 3 {Y[..., 2].mean():.3f}, pull-back {Y[..., 3].mean():.3f}", flush=True)
+G, ONE, VAR, CALM = 'Granger / Engle-Granger', 'cross-correlation / single regression', 'joint regression (VAR)', 'ours by hand: calm joint'
+nets = {'LinkPFN, simulator only': load(), 'LinkPFN, then real prices': load(os.path.join(os.path.dirname(__file__), '..', 'linkpfn', 'linkpfn-real.pt')), 'control: real prices only': load(os.path.join(os.path.dirname(__file__), '..', 'results', 'control-scratch.pt'))}
+S = {}
+for a in range(0, M, 100):
+    for i, (k, net) in enumerate(nets.items()):
+        p, t = net.probs(R[a:a + 100]); S.setdefault(k, []).append(p)
+        if i == 0:
+            q = names(t, R[a:a + 100])
+            for b in (G, ONE, VAR, CALM): S.setdefault(b, []).append(q[b])
+S = {k: torch.cat(v).numpy()[:, off].astype(np.float64) for k, v in S.items()}; sm = {int(k): v for k, v in json.load(open(os.path.join(os.path.dirname(__file__), '..', 'results', 'small_models.json'))).items()}; sig = lambda x: 1 / (1 + np.exp(-x))
+S['Granger + how common each lag is'] = np.stack([sig(sm[l]['granger'][0] + sm[l]['granger'][1] * np.arcsinh(S[G if l < 3 else ONE][..., l])) for l in range(4)], -1)
+idle = (D['R'] == 0).mean(-1); gap = (idle[:, :, None] - idle[:, None, :])[:, off]; I3 = [gap, np.broadcast_to(idle[:, :, None], (M, N, N))[:, off], np.broadcast_to(idle[:, None, :], (M, N, N))[:, off]]
+def stacked(l): X = np.stack([np.log(np.clip(S['LinkPFN, simulator only'][..., l], 1e-7, 1 - 1e-7) / (1 - np.clip(S['LinkPFN, simulator only'][..., l], 1e-7, 1 - 1e-7))), *[np.arcsinh(S[b][..., l]) for b in (G, ONE, VAR, CALM)], *I3], -1); return sig(sm[l]['stack'][0] + ((X - sm[l]['mu']) / sm[l]['sd']) @ np.array(sm[l]['stack'][1:]))
+S['every test + trading activity, fitted'] = np.stack([stacked(l) for l in range(4)], -1); S['rule: the rarely traded one follows'] = np.repeat(gap[..., None], 4, -1); past = D['past'][:, off]; ok = np.isfinite(past).all((1, 2)); del S[CALM]
+order = ['rule: the rarely traded one follows', ONE, VAR, G, 'Granger + how common each lag is', 'LinkPFN, simulator only', 'every test + trading activity, fitted', 'control: real prices only', 'LinkPFN, then real prices']
+blocks = np.arange(M) // 20; nb = blocks.max() + 1; rng = np.random.default_rng(1); draws = [np.concatenate([np.where(blocks == b)[0] for b in rng.integers(0, nb, nb)]) for _ in range(300)]
+sc = {'lags 1-3': lambda s, y: auc(s[..., :3].ravel(), y[..., :3].ravel()), 'lag 1': lambda s, y: auc(s[..., 0].ravel(), y[..., 0].ravel()), 'lag 2': lambda s, y: auc(s[..., 1].ravel(), y[..., 1].ravel()), 'pull-back': lambda s, y: auc(s[..., 3].ravel(), y[..., 3].ravel())}
+found = {'lag 1': lambda s, y: hit(s[..., 0].ravel(), y[..., 0].ravel()), 'pull-back': lambda s, y: hit(s[..., 3].ravel(), y[..., 3].ravel())}
+def ci(f, a, b): d = [f(S[a][i], Y[i]) - f(S[b][i], Y[i]) for i in draws]; return [float(f(S[a], Y) - f(S[b], Y)), *map(float, np.percentile(d, [2.5, 97.5]))]
+res = dict(windows=M, start=day(D['start'][0]), end=day(D['start'][-1]), share=Y.mean((0, 1)).tolist(), methods={}, versus={}, over80={}, forecast={})
+print(f"\n{'AUC (0.5 = guessing)':42s}" + ''.join(f'{k:>10s}' for k in sc) + '   found at 5% false alarms: lag 1, pull-back')
+for k in order: v = {q: f(S[k], Y) for q, f in sc.items()}; h = {q: f(S[k], Y) for q, f in found.items()}; res['methods'][k] = dict(auc=v, found=h); print(f'{k:42s}' + ''.join(f'{x:10.3f}' for x in v.values()) + f"{h['lag 1']:16.3f}{h['pull-back']:10.3f}")
+if ok.sum() > 40: v = [auc(past[ok][..., l].ravel(), Y[ok][..., l].ravel()) for l in (0, 1)]; res['long_history'] = dict(windows=int(ok.sum()), lag1=v[0], lag2=v[1], network_lag1=auc(S[order[-1]][ok][..., 0].ravel(), Y[ok][..., 0].ravel())); print(f"{'(joint regression on 20x the history)':42s}{'':10s}{v[0]:10.3f}{v[1]:10.3f}   on {ok.sum()} windows")
+print('\nLinkPFN, then real prices, minus:                  lag 1                     lag 2                     pull-back')
+for b in ('rule: the rarely traded one follows', G, ONE, 'every test + trading activity, fitted', 'control: real prices only', 'LinkPFN, simulator only'):
+    c = {q: ci(sc[q], order[-1], b) for q in ('lag 1', 'lag 2', 'pull-back')}; res['versus'][b] = c; print(f'  {b:42s}' + '   '.join(f'{x:+.3f} [{lo:+.3f},{hi:+.3f}]' for x, lo, hi in c.values()))
+print('\nof links called over 80% / over 50% likely, share that held up')
+for k in list(nets) + ['every test + trading activity, fitted']:
+    q = {}
+    for nm, s in (('lead-lag', slice(0, 3)), ('pull-back', slice(3, 4))):
+        for c in (.8, .5): m = S[k][..., s] > c; q[f'{nm} {c}'] = [float(Y[..., s][m].mean()) if m.any() else None, int(m.sum())]
+        q[f'{nm} calibration'] = calibration(S[k][..., s].ravel(), Y[..., s].ravel())[0]
+    res['over80'][k] = q; g = lambda z: f"{100 * z[0]:.0f}% of {z[1]}" if z[1] else 'none'; print(f"  {k:42s} lead-lag {g(q['lead-lag 0.8'])} / {g(q['lead-lag 0.5'])}, error {q['lead-lag calibration']:.3f} | pull-back {g(q['pull-back 0.8'])} / {g(q['pull-back 0.5'])}, error {q['pull-back calibration']:.3f}")
+from sklearn.linear_model import LassoCV; from scipy.stats import norm
+joint = S[VAR]; E = {k: np.zeros((M, N)) for k in ('all lags', 'significant (false discovery 5%)', 'lasso', *nets)}; col = [[i for i in range(N) if i != j] for j in range(N)]
 for w in range(M):
-    z = R[w].numpy().astype(float); X = lagged(z); XF = lagged(fut[w])
+    X = lagged(D['R'][w].astype(float)); XF = lagged(D['future'][w].astype(float))
     for j in range(N):
-        y = z[j, 3:]; yf = fut[w][j, 3:]; own = np.zeros(3 * N, bool); own[[j, N + j, 2 * N + j]] = True; pj = full['network'][w, j, :, :3].numpy().T.ravel()
-        picks = {'nothing': np.zeros(3 * N, bool), 'all lags': np.ones(3 * N, bool), 'significant (false discovery 5%)': bh(raw[w, j, :3 * N]) | False, 'network > 50%': (pj > .5) | False}
-        for k, m in picks.items():
-            f = np.zeros(len(yf))
-            if m.any(): f = XF[:, m] @ np.linalg.lstsq(X[:, m], y, rcond=None)[0]
-            E[k][w, j] = ((yf - f) ** 2).mean() / (yf ** 2).mean(); C[k][w, j] = m.sum()
-        f = XF @ LassoCV(cv=5, alphas=15, fit_intercept=False, max_iter=2000).fit(X, y).coef_; E['lasso'][w, j] = ((yf - f) ** 2).mean() / (yf ** 2).mean()
-res['forecast'] = {}
-for k, v in E.items():
-    d = [100 * (1 - v[i].mean()) for i in draws]; q = [100 * (v[i].mean() - E['network > 50%'][i].mean()) for i in draws]; res['forecast'][k] = dict(r2=100 * (1 - v.mean()), ci=[float(x) for x in np.percentile(d, [2.5, 97.5])], network_minus=[float(np.mean(q)), *map(float, np.percentile(q, [2.5, 97.5]))], links=float(C[k].mean())); print(f"  forecast {k:34s} R2 {100 * (1 - v.mean()):+.2f}%  links per asset {C[k].mean():.1f}  network ahead by {np.mean(q):+.2f} [{np.percentile(q, 2.5):+.2f},{np.percentile(q, 97.5):+.2f}]")
-json.dump(res, open('results/crypto_' + part + '.json', 'w'), indent=1)
+        y = D['R'][w][j, 3:].astype(float); yf = D['future'][w][j, 3:].astype(float); mse = lambda f: ((yf - f) ** 2).mean() / (yf ** 2).mean(); row = slice(j * (N - 1), (j + 1) * (N - 1))
+        def use(m): c = [l * N + col[j][i] for i in range(N - 1) for l in range(3) if m[i, l]]; return mse(XF[:, c] @ np.linalg.lstsq(X[:, c], y, rcond=None)[0]) if c else 1.
+        E['all lags'][w, j] = use(np.ones((N - 1, 3), bool)); pv = 2 * norm.sf(joint[w, row, :3]).ravel(); o = np.argsort(pv); k = np.where(pv[o] <= .05 * np.arange(1, 16) / 15)[0]; m = np.zeros(15, bool); m[o[:k[-1] + 1] if len(k) else []] = True; E['significant (false discovery 5%)'][w, j] = use(m.reshape(N - 1, 3))
+        for q in nets: E[q][w, j] = use(S[q][w, row, :3] > .5)
+        E['lasso'][w, j] = mse(XF @ LassoCV(cv=5, alphas=15, fit_intercept=False, max_iter=2000).fit(X, y).coef_)
+print("\nforecast of the next 1,000 minutes from the links each method keeps (R2, 95% interval)")
+for k, v in E.items(): d = [100 * (1 - v[i].mean()) for i in draws]; res['forecast'][k] = [float(100 * (1 - v.mean())), *map(float, np.percentile(d, [2.5, 97.5]))]; print(f"  {k:42s} {res['forecast'][k][0]:+.2f}% [{res['forecast'][k][1]:+.2f},{res['forecast'][k][2]:+.2f}]")
+json.dump(res, open(os.path.join(os.path.dirname(__file__), '..', 'results', f'real_{part}.json'), 'w'), indent=1)
