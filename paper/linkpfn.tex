@@ -1,0 +1,102 @@
+\documentclass[10pt,twocolumn]{article}
+\usepackage[a4paper,margin=19mm,columnsep=7mm]{geometry}
+\usepackage[T1]{fontenc}\usepackage[utf8]{inputenc}\usepackage{lmodern,microtype,amsmath,amssymb,booktabs,graphicx,xcolor}
+\usepackage[colorlinks,allcolors=blue!55!black]{hyperref}
+\input{numbers}
+\title{\vspace{-8mm}LinkPFN: Finding Linked Prices with\\a Network Trained on Simulated Markets}
+\author{Chisom Obidimalor}
+\date{December 2026}
+\raggedbottom
+\begin{document}\maketitle
+\begin{abstract}\noindent
+Anyone trading several assets wants to know which ones lead, and which ones get pulled back together after drifting apart. The usual tools are regressions and hypothesis tests on a short window of prices. We train a small network (\NParams{} parameters) on about two million simulated markets in which every link is known. Given a window of returns for 3 to 12 assets, it returns a probability for each lead-lag link at one to three ticks and for each pull-back link. On held-out simulated markets of six assets and 1{,}000 ticks it finds \NLL\% of lead-lag links at a 5\% false-alarm rate, against \NLLb\% for the best of three standard tests, and \NPB\% of pull-back links against \NPBb\%. Its probabilities there are off by \NCal{} percentage points on average. One-minute cryptocurrency prices give a mixed result. Its lead-lag ranking beats two regression tests and is level with a pairwise Granger test, while its pull-back probabilities do not hold up. Code, weights, the simulator and a browser demo are public.
+\end{abstract}
+
+\section{Introduction}
+Two kinds of link between prices matter to a short-term trader. In a \emph{lead-lag} link, asset $j$ repeats part of asset $i$'s move a few ticks later. In a \emph{pull-back} link, $j$ drifts away from $i$ and is then drawn back, as in cointegration. Both are normally found one pair at a time, with lagged correlations \cite{hy}, Granger tests \cite{granger} or Engle-Granger tests \cite{eg}. With six assets, three lags and both kinds of link there are 120 candidates, and prices bounce, jump and move together, which leads such tests to report links that are not there.
+
+Prior-data fitted networks \cite{pfn} suggest another route: simulate many datasets with known answers, train a network to give the answer from the data, and use it on new data in one pass. TempoPFN \cite{tempo} does this for forecasting single time series, and its authors name the multivariate case as a primary direction for future work. We apply the idea to several price series at once, with links as the answer instead of a forecast. We then test how much of what the network learns in simulation survives on real prices.
+
+\section{Related work}
+Several networks learn to read a causal graph from a time series. Amortized Causal Discovery \cite{acd} shares one model across samples with different graphs. Causal Pretraining \cite{stein} trains on synthetic series with known graphs, and Large Causal Models \cite{lcm} scale this to 12 variables with a mix of synthetic and realistic data. Ouyang et al.\ \cite{ouyang} pretrain on random graphs with interventions, and TCPFN \cite{tcpfn} combines a prior-data fitted network with a partial-correlation filter. These papers test on rivers, industrial plants, physics simulations and similar systems. In our search we found none that trains on price-like series, includes pull-back links, or reports how well its link probabilities are calibrated at about 1{,}000 steps.
+
+In finance, DeltaLag \cite{deltalag} learns changing lead-lag patterns from real equity data, and TimePFN \cite{timepfn} forecasts several series from synthetic pretraining. Acero \cite{acero} shows that a model pretrained on simulated order books can recover the simulator's parameters more accurately than windowed maximum likelihood, for one asset at a time.
+
+\section{Simulated markets}\label{sec:sim}
+Let $x_{j,t}$ be the return and $P_{j,t}$ the log price of asset $j$. Each simulated market follows
+\begin{align*}
+x_{j,t} ={}& \sum_{i,\ell} a_{ji\ell}\,s_{ji}(t)\,x_{i,t-\ell} \\
+&- \sum_i \kappa_{ji}\,s'_{ji}(t)\,(P_{j,t-1}-h_{ji}P_{i,t-1}) \\
+&+ \sigma_t\,(\beta_j f_t + \gamma_j g_t + \varepsilon_{j,t}),
+\end{align*}
+with lags $\ell\in\{1,2,3\}$. The coefficients $a$ come from three structures that can occur together: scattered links, a leader that most assets follow with an effect that fades over the next ticks, and slow assets that catch up with all the others. An asset can be pulled towards one other asset with hedge ratio $h\in[0.5,1.5]$, towards a basket, or towards the whole market. In half of the markets the strengths $s,s'$ change: a link is on for only part of the window, or fades in and out. The factors $f$ and $g$ are shared by the market and by a group, $\varepsilon$ is Gaussian or Student-$t$ with as few as 2.6 degrees of freedom, and $\sigma_t$ clusters.
+
+The network sees printed prices. These can bounce between bid and ask, sit on a tick grid, and fail to update, as real quotes do. A candidate counts as a link if $|a|\ge0.03$, or if there is a pull, and it is active for at least a fifth of the window. A new market is drawn for every training example, with 3 to 12 assets and 250 to 1{,}500 ticks.
+
+\begin{figure*}[t]\centering
+\includegraphics[width=.96\textwidth]{figures/simulated.png}
+\caption{LinkPFN finds more links than the best standard test at every window length. (a, b) Share of real links found when 5\% of false candidates pass, on 1{,}000 held-out simulated markets of six assets per length. The best of the three standard tests is chosen separately at each point. Bars are 95\% intervals over ten batches. (c) How often a link is real against the probability LinkPFN gives it, at 1{,}000 ticks.}\label{fig:sim}
+\end{figure*}
+
+\section{Network}
+For every ordered pair and each of the four link types we compute the evidence a careful analyst would look at: the $t$-statistic from a single regression, from a joint regression on all lags and all price gaps, and from the same regression with the other assets' current returns added, plus the single-regression statistic on each eighth of the window. We do this twice, on raw returns and on returns divided by their local volatility and clipped, which gives 22 numbers. The network also sees the same numbers for the reverse link, an Engle-Granger statistic, the hedge ratio, contemporaneous correlations and a few facts about each asset, such as its autocorrelation and how often its price does not change.
+
+A shared layer maps this to 88 units per candidate. In two further rounds every candidate reads summaries of its own pair, its target, its source and the whole market, so that evidence for one link can lower the probability of another. Relabelling the assets only relabels the output. We train with cross-entropy, whose minimum is the true posterior probability under the simulator, using AdamW on 1.98 million markets. Training took about 90 minutes on two CPU cores, in two sittings; the first used an earlier version of the simulator without the pull towards a basket or market that several assets can share. One call takes \NMs\,ms for six assets and 1{,}000 ticks.
+
+\begin{table}[t]\centering\small\setlength{\tabcolsep}{3.4pt}\footnotesize
+\begin{tabular}{lrrrrr}\toprule
+ & \multicolumn{2}{c}{Lead-lag} & \multicolumn{2}{c}{Pull-back} & Calib. \\
+1{,}000 ticks & Ours & Best & Ours & Best & error \\\midrule
+\SimRows\bottomrule
+\end{tabular}
+\caption{Links found (\%) at a 5\% false-alarm rate, LinkPFN against the best of three standard tests, and LinkPFN's average calibration error in percentage points. $^{*}$Outside the training range.}\label{tab:sim}
+\end{table}
+
+\section{Results on simulated markets}
+We compare with three standard tests: single regressions, which on evenly spaced data amount to lagged cross-correlation; a joint regression on all assets, which is a vector autoregression with the price gaps added; and pairwise Granger tests with Engle-Granger tests for pull-back. LinkPFN finds about twice as many lead-lag links as the best of them (Figure~\ref{fig:sim}), and the gap remains with fatter tails, more bounce and more assets than it was trained on (Table~\ref{tab:sim}).
+
+In markets with no links at all, it gives a probability above one half to \NNull{} candidates per market. The joint regression claims \NNullV{} lead-lag links and Granger \NNullG, both after Benjamini-Hochberg control at 5\% \cite{bh}. The likely reason is that bounce, stale prices and volatility clustering break the assumptions behind the $p$-values.
+
+On 200 of these markets PCMCI with partial correlation \cite{pcmci} finds \NPCh\% of lead-lag links and LinkPFN \NPCoh\%, with areas under the ROC curve (AUC) of \NPC{} and \NPCo. We also ran the five released Causal Pretraining networks \cite{stein} on markets of the shape they accept, five series and 600 steps, and kept the better of two input scalings for each. The best reaches an AUC of \NCP, against \NCPo{} for LinkPFN. They were trained on other kinds of series, so this measures how far general models carry over to price-like data. We did not run Large Causal Models, whose weights we could not download in our environment.
+
+\section{Results on real prices}\label{sec:real}
+\begin{figure}[t]\centering
+\includegraphics[width=\columnwidth]{figures/crypto.png}
+\caption{On crypto prices LinkPFN's lead-lag ranking is ahead of two tests and level with Granger on the exam period. Its pull-back ranking is behind a single regression. Difference in AUC, with 95\% intervals from resampling blocks of 20 windows.}\label{fig:real}
+\end{figure}
+No one knows the true links in a real market, so we mark each method on what happens after the window it read. We use one-minute closes from Bitfinex, take windows of 1{,}000 minutes, and draw six coins that traded in at least 80\% of minutes. A lead-lag link counts as real if a joint regression on the \emph{next} 20{,}000 minutes gives $|t|>5$. This uses a standard test as the judge, on 20 times the data. A pull-back counts if the same gap, measured from its old average, keeps closing over the next 1{,}000 minutes ($t<-3$). Centring on the new average would make random walks look pulled back.
+
+We first scored an early, barely trained prototype on the whole period. That look showed that 38\% of one-tick candidates are real, far more than we had simulated, and led us to add leaders and slow assets (Section~\ref{sec:sim}). Only then did we split the data. Windows before July 2018 (\NTWin) served for tuning, and later ones (\NEWin) were scored once, with the released network. The exam period is therefore not fully untouched: it had a small say in the simulator's design.
+
+\paragraph{Lead-lag.} On the exam windows LinkPFN's AUC is \NELLx, against \NEOne{} for single regressions, \NEVar{} for the joint regression and \NEGx{} for Granger (Figure~\ref{fig:real}). The difference from Granger is within error (95\% interval $\NEGlo$ to $\NEGhi$). At a 5\% false-alarm rate Granger finds more, \NEGh\% against \NELLh\%. Of the \NELLn{} links LinkPFN called over 80\% likely, \NELLhold\% held up. Used to choose predictors for a least-squares forecast of the next 1{,}000 minutes, its links give an out-of-sample $R^2$ of \NFnet\%. Links chosen by significance give $\NFbh$\%, all lags $\NFall$\%, and a cross-validated lasso \NFlas\%.
+
+\paragraph{Pull-back.} LinkPFN's AUC is \NEPB, below the \NEPBone{} of a single regression. Of \NEPBn{} pull-backs it called over 80\% likely, only \NEPBhold\% held up, which is no better than the base rate of \NEPBbase\%. We tried adding slower catch-up and temporary mispricing to the simulator. Neither helped on the tuning windows, so we left them out. The pull-back probabilities should not be used on data like these.
+
+\section{Pass marks set in advance}
+Before comparing anything we fixed five pass marks on a first, simpler simulator with sparse links and three assets. LinkPFN had to find at least 5 points more links of each kind than the best standard test, have a calibration error of at most 0.05, and do no worse on either kind under heavier bounce. The released network passes both pull-back marks (\NKPB\% against \NKPBb\% on the main test). It misses the other three. On lead-lag it finds \NKLL\% against \NKLLb\% for the joint regression, though the pairwise Granger test finds \NKG\%. Its calibration error is \NKCal, and under heavy bounce it finds \NKBnet\% against \NKBstd\%. With few links and steady strengths a joint regression is hard to beat, and a network that expects a denser market gives up some accuracy there.
+
+\section{Limits}
+LinkPFN is calibrated for markets like its simulator, and Section~\ref{sec:real} shows how quickly that can fail. It looks at three lags only. A strong link at one tick is occasionally reported at two as well. A lead-lag link here means that one asset's past helps predict another's price; it is not evidence of cause, and we have not subtracted trading costs. The real-data test covers one exchange and one kind of asset, and the exam period has only \NEWin{} windows. A script in the repository repeats it on current Binance prices.
+
+The gap between Figures~\ref{fig:sim} and~\ref{fig:real} is the main open problem. The marking scheme of Section~\ref{sec:real} also produces labels from real prices, and fine-tuning on them is a natural next step.
+
+\paragraph{Code.} \url{https://github.com/chisom-OOO/linkpfn}
+
+{\small\begin{thebibliography}{99}\setlength{\itemsep}{1pt}
+\bibitem{acero} F.~Acero. What do foundation models for market microstructure learn? A controlled study with synthetic limit order books. arXiv:2610.20104, 2026.
+\bibitem{bh} Y.~Benjamini and Y.~Hochberg. Controlling the false discovery rate: a practical and powerful approach to multiple testing. \emph{J. R. Stat. Soc. B} 57(1):289--300, 1995.
+\bibitem{eg} R.~F.~Engle and C.~W.~J.~Granger. Co-integration and error correction: representation, estimation, and testing. \emph{Econometrica} 55(2):251--276, 1987.
+\bibitem{granger} C.~W.~J.~Granger. Investigating causal relations by econometric models and cross-spectral methods. \emph{Econometrica} 37(3):424--438, 1969.
+\bibitem{hy} T.~Hayashi and N.~Yoshida. On covariance estimation of non-synchronously observed diffusion processes. \emph{Bernoulli} 11(2):359--379, 2005.
+\bibitem{lcm} N.~Kougioulis, N.~Gkorgkolis, M.~Wang, B.~Caglayan, D.~Simionato, A.~Tonon and I.~Tsamardinos. Large causal models for temporal causal discovery. arXiv:2602.18662, 2026.
+\bibitem{acd} S.~L\"owe, D.~Madras, R.~Zemel and M.~Welling. Amortized causal discovery: learning to infer causal graphs from time-series data. arXiv:2006.10833, 2020.
+\bibitem{tempo} V.~Moroshan, J.~Siems, A.~Zela, T.~Carstensen and F.~Hutter. TempoPFN: synthetic pre-training of linear RNNs for zero-shot time series forecasting. arXiv:2510.25502, 2025.
+\bibitem{pfn} S.~M\"uller, N.~Hollmann, S.~Pineda~Arango, J.~Grabocka and F.~Hutter. Transformers can do Bayesian inference. \emph{ICLR}, 2022.
+\bibitem{ouyang} B.~Ouyang, T.~Zhang, Z.~Zhuang, Y.~Shu, C.~Guo and B.~Yang. Time series causal discovery via context-conditioned and causality-augmented pretraining. arXiv:2605.26759, 2026.
+\bibitem{pcmci} J.~Runge, P.~Nowack, M.~Kretschmer, S.~Flaxman and D.~Sejdinovic. Detecting and quantifying causal associations in large nonlinear time series datasets. \emph{Science Advances} 5(11):eaau4996, 2019.
+\bibitem{stein} G.~Stein, M.~Shadaydeh and J.~Denzler. Embracing the black box: heading towards foundation models for causal discovery from time series data. arXiv:2402.09305, 2024.
+\bibitem{timepfn} E.~O.~Taga, M.~E.~Ildiz and S.~Oymak. TimePFN: effective multivariate time series forecasting with synthetic data. arXiv:2502.16294, 2025.
+\bibitem{tcpfn} S.~Talupula, S.~Sharma and A.~Dawoud. Temporal causal prior-data fitted networks for panel data with learned reliability signals. arXiv:2606.20889, 2026.
+\bibitem{deltalag} W.~Zhou, S.~Wang, M.~Cucuringu, Z.~Zhang, X.~Li, J.~Guo, C.~Zhang and X.~Chu. DeltaLag: learning dynamic lead-lag patterns in financial markets. arXiv:2511.00390, 2025.
+\end{thebibliography}}
+\end{document}

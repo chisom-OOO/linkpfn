@@ -1,0 +1,65 @@
+{
+ "main": {
+  "calibration": 0.05994226038455963,
+  "lead-lag": {
+   "rates": {
+    "cross-correlation / single regression": 0.6529979995935198,
+    "joint regression (VAR)": 0.7186079853290965,
+    "Granger / Engle-Granger": 0.6747597137363487,
+    "ours by hand: calm joint": 0.7154182641386997,
+    "ours by hand: calm + market-adjusted": 0.6955522914098183,
+    "market-adjusted joint": 0.6966967871492218,
+    "network": 0.7283594233001193
+   },
+   "best": "joint regression (VAR)",
+   "gain": 0.009751437971022747,
+   "se": 0.005271002648341437
+  },
+  "pull-back": {
+   "rates": {
+    "cross-correlation / single regression": 0.5931202770095881,
+    "joint regression (VAR)": 0.6201414165894787,
+    "Granger / Engle-Granger": 0.3470795436926336,
+    "ours by hand: calm joint": 0.6191259778729549,
+    "ours by hand: calm + market-adjusted": 0.6429319987698905,
+    "market-adjusted joint": 0.6274290345337697,
+    "network": 0.7607684285646428
+   },
+   "best": "joint regression (VAR)",
+   "gain": 0.1406270119751641,
+   "se": 0.012009799543225745
+  }
+ },
+ "bounce": {
+  "calibration": 0.09265049546957016,
+  "lead-lag": {
+   "rates": {
+    "cross-correlation / single regression": 0.383658745352495,
+    "joint regression (VAR)": 0.3310977432313319,
+    "Granger / Engle-Granger": 0.28656499382288175,
+    "ours by hand: calm joint": 0.3067552641061229,
+    "ours by hand: calm + market-adjusted": 0.1906034928274843,
+    "market-adjusted joint": 0.1970165018797273,
+    "network": 0.37051531824862605
+   },
+   "best": "cross-correlation / single regression",
+   "gain": -0.013143427103868944,
+   "se": 0.010595948276336217
+  },
+  "pull-back": {
+   "rates": {
+    "cross-correlation / single regression": 0.5796579502844125,
+    "joint regression (VAR)": 0.6296012931443472,
+    "Granger / Engle-Granger": 0.3917487668958498,
+    "ours by hand: calm joint": 0.6368347901834277,
+    "ours by hand: calm + market-adjusted": 0.664529803195019,
+    "market-adjusted joint": 0.6551508560298479,
+    "network": 0.7575751105908697
+   },
+   "best": "joint regression (VAR)",
+   "gain": 0.12797381744652253,
+   "se": 0.017586457100587087
+  }
+ },
+ "pass": false
+}

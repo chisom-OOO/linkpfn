@@ -1,0 +1,1229 @@
+{
+ "market-style 3x1000": {
+  "N": 3,
+  "T": 1000,
+  "markets": 1000,
+  "calibration": 0.005126915872097015,
+  "bins": [
+   [
+    0.05846654996275902,
+    0.062421973794698715,
+    9612
+   ],
+   [
+    0.13888853788375854,
+    0.1386425942182541,
+    6203
+   ],
+   [
+    0.24406899511814117,
+    0.2371332347393036,
+    2079
+   ],
+   [
+    0.3457227349281311,
+    0.33157894015312195,
+    1140
+   ],
+   [
+    0.4496539533138275,
+    0.4581080973148346,
+    740
+   ],
+   [
+    0.5484205484390259,
+    0.5478547811508179,
+    606
+   ],
+   [
+    0.649896502494812,
+    0.6938775777816772,
+    490
+   ],
+   [
+    0.7489310503005981,
+    0.7713178396224976,
+    516
+   ],
+   [
+    0.8526580929756165,
+    0.8574039936065674,
+    547
+   ],
+   [
+    0.9788774847984314,
+    0.9840348362922668,
+    2067
+   ]
+  ],
+  "lead-lag": {
+   "hit_se": {
+    "cross-correlation / single regression": 0.0185623290647892,
+    "joint regression (VAR)": 0.012296546829012146,
+    "Granger / Engle-Granger": 0.01315854317389408,
+    "ours by hand: calm joint": 0.00954836056954085,
+    "ours by hand: calm + market-adjusted": 0.013325932706347632,
+    "market-adjusted joint": 0.014191614711751352,
+    "network": 0.013036931584610001
+   },
+   "hit": {
+    "cross-correlation / single regression": 0.2674698795180723,
+    "joint regression (VAR)": 0.3306024096385542,
+    "Granger / Engle-Granger": 0.2763855421686747,
+    "ours by hand: calm joint": 0.3768674698795181,
+    "ours by hand: calm + market-adjusted": 0.3296385542168675,
+    "market-adjusted joint": 0.2995180722891566,
+    "network": 0.5395180722891566
+   },
+   "auc": {
+    "cross-correlation / single regression": 0.7303198990909486,
+    "joint regression (VAR)": 0.733725057631247,
+    "Granger / Engle-Granger": 0.7197246226784394,
+    "ours by hand: calm joint": 0.7534982210430168,
+    "ours by hand: calm + market-adjusted": 0.7516871819407595,
+    "market-adjusted joint": 0.7295671349658562,
+    "network": 0.8372106476447305
+   },
+   "best": "joint regression (VAR)",
+   "gain": 0.2089156626506024,
+   "se": 0.010181423601638633
+  },
+  "pull-back": {
+   "hit_se": {
+    "cross-correlation / single regression": 0.016118623734640052,
+    "joint regression (VAR)": 0.013836539451430454,
+    "Granger / Engle-Granger": 0.017737947368982113,
+    "ours by hand: calm joint": 0.015657547511466686,
+    "ours by hand: calm + market-adjusted": 0.019481386048072688,
+    "market-adjusted joint": 0.01952958576052627,
+    "network": 0.015221099833022582
+   },
+   "hit": {
+    "cross-correlation / single regression": 0.4811275680840898,
+    "joint regression (VAR)": 0.44672718585762067,
+    "Granger / Engle-Granger": 0.32059245102723366,
+    "ours by hand: calm joint": 0.4667940754897277,
+    "ours by hand: calm + market-adjusted": 0.47491638795986624,
+    "market-adjusted joint": 0.4538939321548017,
+    "network": 0.7286192068800764
+   },
+   "auc": {
+    "cross-correlation / single regression": 0.7921675368955057,
+    "joint regression (VAR)": 0.780748557815361,
+    "Granger / Engle-Granger": 0.7769308178161852,
+    "ours by hand: calm joint": 0.7846609494933017,
+    "ours by hand: calm + market-adjusted": 0.7888480022442476,
+    "market-adjusted joint": 0.7848984347131486,
+    "network": 0.925916718017852
+   },
+   "best": "cross-correlation / single regression",
+   "gain": 0.24749163879598662,
+   "se": 0.01358842977708635
+  }
+ },
+ "market-style 6x1000": {
+  "N": 6,
+  "T": 1000,
+  "markets": 1000,
+  "calibration": 0.0043284776620566845,
+  "bins": [
+   [
+    0.03840651735663414,
+    0.035066064447164536,
+    71294
+   ],
+   [
+    0.1421911120414734,
+    0.13852939009666443,
+    20862
+   ],
+   [
+    0.24272210896015167,
+    0.23620645701885223,
+    7866
+   ],
+   [
+    0.34564951062202454,
+    0.34756821393966675,
+    4215
+   ],
+   [
+    0.44715169072151184,
+    0.4358219802379608,
+    2719
+   ],
+   [
+    0.5475812554359436,
+    0.5625278353691101,
+    2247
+   ],
+   [
+    0.6486979722976685,
+    0.6494565010070801,
+    1840
+   ],
+   [
+    0.7500796318054199,
+    0.7850521206855774,
+    1726
+   ],
+   [
+    0.8514417409896851,
+    0.841907799243927,
+    1866
+   ],
+   [
+    0.9747611880302429,
+    0.9744641184806824,
+    5365
+   ]
+  ],
+  "lead-lag": {
+   "hit_se": {
+    "cross-correlation / single regression": 0.020012589317996363,
+    "joint regression (VAR)": 0.009269634729828948,
+    "Granger / Engle-Granger": 0.014391395291525805,
+    "ours by hand: calm joint": 0.00925756144598846,
+    "ours by hand: calm + market-adjusted": 0.00866514114129395,
+    "market-adjusted joint": 0.008159465007066288,
+    "network": 0.017331473187334738
+   },
+   "hit": {
+    "cross-correlation / single regression": 0.25011070110701106,
+    "joint regression (VAR)": 0.2806642066420664,
+    "Granger / Engle-Granger": 0.25940959409594094,
+    "ours by hand: calm joint": 0.33985239852398524,
+    "ours by hand: calm + market-adjusted": 0.32250922509225094,
+    "market-adjusted joint": 0.27682656826568264,
+    "network": 0.5599261992619926
+   },
+   "auc": {
+    "cross-correlation / single regression": 0.7204698053361018,
+    "joint regression (VAR)": 0.7064592585471625,
+    "Granger / Engle-Granger": 0.714319054733633,
+    "ours by hand: calm joint": 0.7274331006379751,
+    "ours by hand: calm + market-adjusted": 0.7225020363791369,
+    "market-adjusted joint": 0.7060189360130035,
+    "network": 0.8754997434726822
+   },
+   "best": "joint regression (VAR)",
+   "gain": 0.2792619926199262,
+   "se": 0.010150806111582986
+  },
+  "pull-back": {
+   "hit_se": {
+    "cross-correlation / single regression": 0.019692676734809893,
+    "joint regression (VAR)": 0.012480176120504378,
+    "Granger / Engle-Granger": 0.020778858941346005,
+    "ours by hand: calm joint": 0.010508703625344982,
+    "ours by hand: calm + market-adjusted": 0.011175150417067039,
+    "market-adjusted joint": 0.008872200941749788,
+    "network": 0.013341312495000293
+   },
+   "hit": {
+    "cross-correlation / single regression": 0.38974285303835654,
+    "joint regression (VAR)": 0.29349231432265477,
+    "Granger / Engle-Granger": 0.3340037350955323,
+    "ours by hand: calm joint": 0.30455394339893693,
+    "ours by hand: calm + market-adjusted": 0.33371642005458985,
+    "market-adjusted joint": 0.31647751759804627,
+    "network": 0.6740410860508548
+   },
+   "auc": {
+    "cross-correlation / single regression": 0.7700475599359698,
+    "joint regression (VAR)": 0.6929471634140295,
+    "Granger / Engle-Granger": 0.7739652655459897,
+    "ours by hand: calm joint": 0.6996251086831271,
+    "ours by hand: calm + market-adjusted": 0.7044154656027567,
+    "market-adjusted joint": 0.6983881101282449,
+    "network": 0.9208839960073448
+   },
+   "best": "cross-correlation / single regression",
+   "gain": 0.28429823301249824,
+   "se": 0.016065327265996462
+  }
+ },
+ "market-style 12x1000": {
+  "N": 12,
+  "T": 1000,
+  "markets": 400,
+  "calibration": 0.0013469270197674632,
+  "bins": [
+   [
+    0.0236384067684412,
+    0.02425321191549301,
+    143816
+   ],
+   [
+    0.14697803556919098,
+    0.14490923285484314,
+    29308
+   ],
+   [
+    0.24148894846439362,
+    0.24042844772338867,
+    13164
+   ],
+   [
+    0.3457452356815338,
+    0.35103195905685425,
+    6008
+   ],
+   [
+    0.447782427072525,
+    0.4494187533855438,
+    4043
+   ],
+   [
+    0.5477836728096008,
+    0.5397129058837891,
+    3135
+   ],
+   [
+    0.6490150690078735,
+    0.6412451267242432,
+    2570
+   ],
+   [
+    0.7491133809089661,
+    0.7398268580436707,
+    2310
+   ],
+   [
+    0.8505186438560486,
+    0.8523076772689819,
+    2275
+   ],
+   [
+    0.9703103303909302,
+    0.9676219820976257,
+    4571
+   ]
+  ],
+  "lead-lag": {
+   "hit_se": {
+    "cross-correlation / single regression": 0.012562204575752972,
+    "joint regression (VAR)": 0.010544249016605852,
+    "Granger / Engle-Granger": 0.008116951225998675,
+    "ours by hand: calm joint": 0.009847745873659122,
+    "ours by hand: calm + market-adjusted": 0.005883766665445755,
+    "market-adjusted joint": 0.008215187623079129,
+    "network": 0.010754969660504186
+   },
+   "hit": {
+    "cross-correlation / single regression": 0.18260183330298063,
+    "joint regression (VAR)": 0.24719237540217326,
+    "Granger / Engle-Granger": 0.20494141929217508,
+    "ours by hand: calm joint": 0.29836702482850724,
+    "ours by hand: calm + market-adjusted": 0.3089297638560068,
+    "market-adjusted joint": 0.2618223760092272,
+    "network": 0.5439203545195168
+   },
+   "auc": {
+    "cross-correlation / single regression": 0.6790468864971854,
+    "joint regression (VAR)": 0.6776789870528005,
+    "Granger / Engle-Granger": 0.676945231805841,
+    "ours by hand: calm joint": 0.6980983407303122,
+    "ours by hand: calm + market-adjusted": 0.7064091799858365,
+    "market-adjusted joint": 0.6884531483194399,
+    "network": 0.8977216988398519
+   },
+   "best": "joint regression (VAR)",
+   "gain": 0.29672797911734355,
+   "se": 0.010263449435149362
+  },
+  "pull-back": {
+   "hit_se": {
+    "cross-correlation / single regression": 0.01822838057400292,
+    "joint regression (VAR)": 0.00840137856394748,
+    "Granger / Engle-Granger": 0.025570997137506192,
+    "ours by hand: calm joint": 0.009523505829227038,
+    "ours by hand: calm + market-adjusted": 0.008531818253553676,
+    "market-adjusted joint": 0.00808172585045566,
+    "network": 0.02374801739175992
+   },
+   "hit": {
+    "cross-correlation / single regression": 0.28615321589512493,
+    "joint regression (VAR)": 0.17974190905366652,
+    "Granger / Engle-Granger": 0.30110610405571486,
+    "ours by hand: calm joint": 0.18998361327324867,
+    "ours by hand: calm + market-adjusted": 0.20421958213846783,
+    "market-adjusted joint": 0.19438754608766898,
+    "network": 0.5878738222040147
+   },
+   "auc": {
+    "cross-correlation / single regression": 0.7100834852597141,
+    "joint regression (VAR)": 0.610102292812778,
+    "Granger / Engle-Granger": 0.7472185620910553,
+    "ours by hand: calm joint": 0.6134749870729308,
+    "ours by hand: calm + market-adjusted": 0.6212568542976508,
+    "market-adjusted joint": 0.6169674566267317,
+    "network": 0.9040071225486165
+   },
+   "best": "Granger / Engle-Granger",
+   "gain": 0.2867677181482999,
+   "se": 0.02369725503838209
+  }
+ },
+ "market-style 6x250": {
+  "N": 6,
+  "T": 250,
+  "markets": 1000,
+  "calibration": 0.004895434249192476,
+  "bins": [
+   [
+    0.06289899349212646,
+    0.06112394109368324,
+    51960
+   ],
+   [
+    0.13857094943523407,
+    0.13016660511493683,
+    39073
+   ],
+   [
+    0.24261711537837982,
+    0.23920682072639465,
+    11952
+   ],
+   [
+    0.34508442878723145,
+    0.3461606800556183,
+    5639
+   ],
+   [
+    0.4463428556919098,
+    0.47237980365753174,
+    3349
+   ],
+   [
+    0.5475633144378662,
+    0.5463917255401611,
+    2231
+   ],
+   [
+    0.649175226688385,
+    0.6496894359588623,
+    1610
+   ],
+   [
+    0.7491292357444763,
+    0.7357954382896423,
+    1408
+   ],
+   [
+    0.8502355813980103,
+    0.8447154760360718,
+    1230
+   ],
+   [
+    0.9572386145591736,
+    0.9547803401947021,
+    1548
+   ]
+  ],
+  "lead-lag": {
+   "hit_se": {
+    "cross-correlation / single regression": 0.0033550711298536637,
+    "joint regression (VAR)": 0.002299242930944357,
+    "Granger / Engle-Granger": 0.004018381122720081,
+    "ours by hand: calm joint": 0.0031377769913391957,
+    "ours by hand: calm + market-adjusted": 0.003657491756386348,
+    "market-adjusted joint": 0.00444855199788905,
+    "network": 0.00790474280593961
+   },
+   "hit": {
+    "cross-correlation / single regression": 0.2055392488898924,
+    "joint regression (VAR)": 0.1388575299164597,
+    "Granger / Engle-Granger": 0.1937984496124031,
+    "ours by hand: calm joint": 0.1524046060058704,
+    "ours by hand: calm + market-adjusted": 0.14713629863776623,
+    "market-adjusted joint": 0.13614811469857754,
+    "network": 0.369684654173252
+   },
+   "auc": {
+    "cross-correlation / single regression": 0.6463552681570616,
+    "joint regression (VAR)": 0.5872871933114819,
+    "Granger / Engle-Granger": 0.6342552496609704,
+    "ours by hand: calm joint": 0.5925090465711578,
+    "ours by hand: calm + market-adjusted": 0.5964351639168401,
+    "market-adjusted joint": 0.5886685470319668,
+    "network": 0.7683071784926327
+   },
+   "best": "cross-correlation / single regression",
+   "gain": 0.16414540528335964,
+   "se": 0.005856181733884382
+  },
+  "pull-back": {
+   "hit_se": {
+    "cross-correlation / single regression": 0.003666144330113989,
+    "joint regression (VAR)": 0.0071122138297678,
+    "Granger / Engle-Granger": 0.009214315823337921,
+    "ours by hand: calm joint": 0.008157881856387925,
+    "ours by hand: calm + market-adjusted": 0.008008170222344712,
+    "market-adjusted joint": 0.007145866616913137,
+    "network": 0.017187092220421647
+   },
+   "hit": {
+    "cross-correlation / single regression": 0.19050932368494294,
+    "joint regression (VAR)": 0.13846367937656553,
+    "Granger / Engle-Granger": 0.21305315892012247,
+    "ours by hand: calm joint": 0.141664347342054,
+    "ours by hand: calm + market-adjusted": 0.16170331199554688,
+    "market-adjusted joint": 0.15585861397161146,
+    "network": 0.3831060395212914
+   },
+   "auc": {
+    "cross-correlation / single regression": 0.6631563820654754,
+    "joint regression (VAR)": 0.6001106078093461,
+    "Granger / Engle-Granger": 0.6832482187782601,
+    "ours by hand: calm joint": 0.6014872825784198,
+    "ours by hand: calm + market-adjusted": 0.6099741012349973,
+    "market-adjusted joint": 0.6079250155030997,
+    "network": 0.8043019735441092
+   },
+   "best": "Granger / Engle-Granger",
+   "gain": 0.17005288060116894,
+   "se": 0.01250159343350884
+  }
+ },
+ "market-style 6x500": {
+  "N": 6,
+  "T": 500,
+  "markets": 1000,
+  "calibration": 0.001140110893175006,
+  "bins": [
+   [
+    0.04955974966287613,
+    0.04983937740325928,
+    64126
+   ],
+   [
+    0.14100229740142822,
+    0.14113420248031616,
+    27279
+   ],
+   [
+    0.2422894388437271,
+    0.24647386372089386,
+    9855
+   ],
+   [
+    0.3453025817871094,
+    0.34622466564178467,
+    4887
+   ],
+   [
+    0.44707655906677246,
+    0.4565989077091217,
+    3099
+   ],
+   [
+    0.5481199026107788,
+    0.5530603528022766,
+    2271
+   ],
+   [
+    0.6499240398406982,
+    0.6560340523719788,
+    1881
+   ],
+   [
+    0.7501650452613831,
+    0.7542029023170471,
+    1725
+   ],
+   [
+    0.8503385782241821,
+    0.8523780107498169,
+    1619
+   ],
+   [
+    0.9680631160736084,
+    0.9702271223068237,
+    3258
+   ]
+  ],
+  "lead-lag": {
+   "hit_se": {
+    "cross-correlation / single regression": 0.0061016441291381,
+    "joint regression (VAR)": 0.0072137048370429216,
+    "Granger / Engle-Granger": 0.005992434122013628,
+    "ours by hand: calm joint": 0.00673644263799061,
+    "ours by hand: calm + market-adjusted": 0.004822674468541944,
+    "market-adjusted joint": 0.0061484362506419666,
+    "network": 0.009800782189507588
+   },
+   "hit": {
+    "cross-correlation / single regression": 0.2344553873291195,
+    "joint regression (VAR)": 0.2088049389975011,
+    "Granger / Engle-Granger": 0.2300455681317066,
+    "ours by hand: calm joint": 0.2390122004997795,
+    "ours by hand: calm + market-adjusted": 0.23982066735263854,
+    "market-adjusted joint": 0.2118183154490666,
+    "network": 0.4556813170660003
+   },
+   "auc": {
+    "cross-correlation / single regression": 0.6768933556399968,
+    "joint regression (VAR)": 0.6499122573323736,
+    "Granger / Engle-Granger": 0.6689253766204395,
+    "ours by hand: calm joint": 0.6622972374446051,
+    "ours by hand: calm + market-adjusted": 0.6629008124679397,
+    "market-adjusted joint": 0.6495253480459534,
+    "network": 0.8217791479769547
+   },
+   "best": "cross-correlation / single regression",
+   "gain": 0.2212259297368808,
+   "se": 0.007299719245218537
+  },
+  "pull-back": {
+   "hit_se": {
+    "cross-correlation / single regression": 0.010425173304086571,
+    "joint regression (VAR)": 0.006395097228874482,
+    "Granger / Engle-Granger": 0.010738642696663667,
+    "ours by hand: calm joint": 0.007208648924938085,
+    "ours by hand: calm + market-adjusted": 0.007328277970865181,
+    "market-adjusted joint": 0.005662599860158797,
+    "network": 0.01068850722341613
+   },
+   "hit": {
+    "cross-correlation / single regression": 0.28297755883962783,
+    "joint regression (VAR)": 0.1959496442255063,
+    "Granger / Engle-Granger": 0.28639846743295017,
+    "ours by hand: calm joint": 0.20457033388067872,
+    "ours by hand: calm + market-adjusted": 0.22974822112753146,
+    "market-adjusted joint": 0.22427476737821567,
+    "network": 0.5268199233716475
+   },
+   "auc": {
+    "cross-correlation / single regression": 0.7113191419114211,
+    "joint regression (VAR)": 0.6427904070993387,
+    "Granger / Engle-Granger": 0.7367870857848338,
+    "ours by hand: calm joint": 0.6469815357046615,
+    "ours by hand: calm + market-adjusted": 0.6555782072408014,
+    "market-adjusted joint": 0.6518649023196426,
+    "network": 0.8670698780007392
+   },
+   "best": "Granger / Engle-Granger",
+   "gain": 0.24042145593869735,
+   "se": 0.01468380089360109
+  }
+ },
+ "market-style 6x2000": {
+  "N": 6,
+  "T": 2000,
+  "markets": 1000,
+  "calibration": 0.0043867845088243484,
+  "bins": [
+   [
+    0.031470172107219696,
+    0.029352732002735138,
+    78221
+   ],
+   [
+    0.1412288397550583,
+    0.1328314244747162,
+    15275
+   ],
+   [
+    0.24430979788303375,
+    0.2319214940071106,
+    5808
+   ],
+   [
+    0.3476558029651642,
+    0.3307015001773834,
+    3293
+   ],
+   [
+    0.4475298225879669,
+    0.4373423159122467,
+    2378
+   ],
+   [
+    0.5489015579223633,
+    0.525844931602478,
+    2012
+   ],
+   [
+    0.6480354070663452,
+    0.6524701714515686,
+    1761
+   ],
+   [
+    0.749913215637207,
+    0.7522713541984558,
+    1651
+   ],
+   [
+    0.8516150116920471,
+    0.8460333943367004,
+    1916
+   ],
+   [
+    0.9794768691062927,
+    0.9810019731521606,
+    7685
+   ]
+  ],
+  "lead-lag": {
+   "hit_se": {
+    "cross-correlation / single regression": 0.01765461769507724,
+    "joint regression (VAR)": 0.013098172638966945,
+    "Granger / Engle-Granger": 0.01524183155373099,
+    "ours by hand: calm joint": 0.01316464552345795,
+    "ours by hand: calm + market-adjusted": 0.014164441703427115,
+    "market-adjusted joint": 0.013885307133086982,
+    "network": 0.013108798053212566
+   },
+   "hit": {
+    "cross-correlation / single regression": 0.25615355664283024,
+    "joint regression (VAR)": 0.39563417388031613,
+    "Granger / Engle-Granger": 0.2960481746330448,
+    "ours by hand: calm joint": 0.45758374106134736,
+    "ours by hand: calm + market-adjusted": 0.41889348889725253,
+    "market-adjusted joint": 0.3719232216785849,
+    "network": 0.6672186676703049
+   },
+   "auc": {
+    "cross-correlation / single regression": 0.7537231754850872,
+    "joint regression (VAR)": 0.7692051241742524,
+    "Granger / Engle-Granger": 0.7522137227637338,
+    "ours by hand: calm joint": 0.7929716955665271,
+    "ours by hand: calm + market-adjusted": 0.7831421811108091,
+    "market-adjusted joint": 0.763209447057074,
+    "network": 0.9129658828510867
+   },
+   "best": "joint regression (VAR)",
+   "gain": 0.2715844937899888,
+   "se": 0.010429407178526896
+  },
+  "pull-back": {
+   "hit_se": {
+    "cross-correlation / single regression": 0.010218863140191263,
+    "joint regression (VAR)": 0.008929367916338268,
+    "Granger / Engle-Granger": 0.008809594896818655,
+    "ours by hand: calm joint": 0.011144772467168875,
+    "ours by hand: calm + market-adjusted": 0.008060657468012721,
+    "market-adjusted joint": 0.0075835584829669015,
+    "network": 0.010752862606954164
+   },
+   "hit": {
+    "cross-correlation / single regression": 0.42919298245614035,
+    "joint regression (VAR)": 0.360280701754386,
+    "Granger / Engle-Granger": 0.327859649122807,
+    "ours by hand: calm joint": 0.38119298245614036,
+    "ours by hand: calm + market-adjusted": 0.384,
+    "market-adjusted joint": 0.3727719298245614,
+    "network": 0.7455438596491228
+   },
+   "auc": {
+    "cross-correlation / single regression": 0.7916344038589026,
+    "joint regression (VAR)": 0.7327555670860411,
+    "Granger / Engle-Granger": 0.7939598231899148,
+    "ours by hand: calm joint": 0.7381835416265197,
+    "ours by hand: calm + market-adjusted": 0.734903325207237,
+    "market-adjusted joint": 0.7291279983366258,
+    "network": 0.9397267043425906
+   },
+   "best": "cross-correlation / single regression",
+   "gain": 0.3163508771929825,
+   "se": 0.013521999995942778
+  }
+ },
+ "clean, steady links": {
+  "N": 6,
+  "T": 1000,
+  "markets": 1000,
+  "calibration": 0.013710683211684227,
+  "bins": [
+   [
+    0.03019130416214466,
+    0.021563200280070305,
+    75870
+   ],
+   [
+    0.1402830183506012,
+    0.11527267843484879,
+    15806
+   ],
+   [
+    0.2440308928489685,
+    0.21279416978359222,
+    6034
+   ],
+   [
+    0.3462930917739868,
+    0.3102158308029175,
+    3475
+   ],
+   [
+    0.4481582045555115,
+    0.4027026891708374,
+    2590
+   ],
+   [
+    0.5488992929458618,
+    0.5192123055458069,
+    2082
+   ],
+   [
+    0.6504526138305664,
+    0.6256051659584045,
+    1859
+   ],
+   [
+    0.7510195374488831,
+    0.7532541155815125,
+    1767
+   ],
+   [
+    0.8521462082862854,
+    0.8643667101860046,
+    2116
+   ],
+   [
+    0.977982759475708,
+    0.9810736775398254,
+    8401
+   ]
+  ],
+  "lead-lag": {
+   "hit_se": {
+    "cross-correlation / single regression": 0.010889129627059558,
+    "joint regression (VAR)": 0.005547485954338302,
+    "Granger / Engle-Granger": 0.004498904345842107,
+    "ours by hand: calm joint": 0.005688276729207481,
+    "ours by hand: calm + market-adjusted": 0.007362018064701886,
+    "market-adjusted joint": 0.007027617798211923,
+    "network": 0.005148496974809038
+   },
+   "hit": {
+    "cross-correlation / single regression": 0.29256396788474526,
+    "joint regression (VAR)": 0.4979365198469273,
+    "Granger / Engle-Granger": 0.4152472424401591,
+    "ours by hand: calm joint": 0.49088316950551514,
+    "ours by hand: calm + market-adjusted": 0.49951226832745554,
+    "market-adjusted joint": 0.5064905830269378,
+    "network": 0.724394087191416
+   },
+   "auc": {
+    "cross-correlation / single regression": 0.7872342180429682,
+    "joint regression (VAR)": 0.8059608012227143,
+    "Granger / Engle-Granger": 0.7964738407191327,
+    "ours by hand: calm joint": 0.803087093558581,
+    "ours by hand: calm + market-adjusted": 0.807332760619879,
+    "market-adjusted joint": 0.8105102660949668,
+    "network": 0.9309323206978424
+   },
+   "best": "joint regression (VAR)",
+   "gain": 0.22645756734448869,
+   "se": 0.007565063858655846
+  },
+  "pull-back": {
+   "hit_se": {
+    "cross-correlation / single regression": 0.009168135713195637,
+    "joint regression (VAR)": 0.007654684076671631,
+    "Granger / Engle-Granger": 0.014857161377657881,
+    "ours by hand: calm joint": 0.0072201762817700925,
+    "ours by hand: calm + market-adjusted": 0.00812498580919286,
+    "market-adjusted joint": 0.009402846577733251,
+    "network": 0.008464629787816884
+   },
+   "hit": {
+    "cross-correlation / single regression": 0.44862155388471175,
+    "joint regression (VAR)": 0.3358395989974937,
+    "Granger / Engle-Granger": 0.35213032581453635,
+    "ours by hand: calm joint": 0.3382066276803119,
+    "ours by hand: calm + market-adjusted": 0.35742133110554164,
+    "market-adjusted joint": 0.3582567529935951,
+    "network": 0.740323029796714
+   },
+   "auc": {
+    "cross-correlation / single regression": 0.8083944618122848,
+    "joint regression (VAR)": 0.7247875138028769,
+    "Granger / Engle-Granger": 0.8226715669523736,
+    "ours by hand: calm joint": 0.72515867816524,
+    "ours by hand: calm + market-adjusted": 0.7289257773790009,
+    "market-adjusted joint": 0.7294373137038769,
+    "network": 0.9462421881330895
+   },
+   "best": "cross-correlation / single regression",
+   "gain": 0.2917014759120023,
+   "se": 0.0080799532938938
+  }
+ },
+ "very fat tails (df 2.3, unseen)": {
+  "N": 6,
+  "T": 1000,
+  "markets": 1000,
+  "calibration": 0.0022252711933106184,
+  "bins": [
+   [
+    0.03971542790532112,
+    0.03903532028198242,
+    71858
+   ],
+   [
+    0.14127343893051147,
+    0.13923223316669464,
+    21439
+   ],
+   [
+    0.24277910590171814,
+    0.2439906895160675,
+    7738
+   ],
+   [
+    0.3463732600212097,
+    0.33299925923347473,
+    3991
+   ],
+   [
+    0.4480155110359192,
+    0.45516014099121094,
+    2810
+   ],
+   [
+    0.5488886833190918,
+    0.5594505071640015,
+    2111
+   ],
+   [
+    0.6492047905921936,
+    0.6705675721168518,
+    1709
+   ],
+   [
+    0.7502008080482483,
+    0.7677497267723083,
+    1662
+   ],
+   [
+    0.8526979088783264,
+    0.8538461327552795,
+    1820
+   ],
+   [
+    0.9739843010902405,
+    0.973673403263092,
+    4862
+   ]
+  ],
+  "lead-lag": {
+   "hit_se": {
+    "cross-correlation / single regression": 0.012465754421684643,
+    "joint regression (VAR)": 0.009652668445775954,
+    "Granger / Engle-Granger": 0.011305645956010368,
+    "ours by hand: calm joint": 0.008150437606465841,
+    "ours by hand: calm + market-adjusted": 0.0069251675050800285,
+    "market-adjusted joint": 0.006857706481815992,
+    "network": 0.01152291402089164
+   },
+   "hit": {
+    "cross-correlation / single regression": 0.22523827678231034,
+    "joint regression (VAR)": 0.27304613038505526,
+    "Granger / Engle-Granger": 0.24285169653069005,
+    "ours by hand: calm joint": 0.3021730842546702,
+    "ours by hand: calm + market-adjusted": 0.2945482272207396,
+    "market-adjusted joint": 0.27289363324437665,
+    "network": 0.5326725123903927
+   },
+   "auc": {
+    "cross-correlation / single regression": 0.7053018880552709,
+    "joint regression (VAR)": 0.7001289760687402,
+    "Granger / Engle-Granger": 0.7032746013149255,
+    "ours by hand: calm joint": 0.7097356902082826,
+    "ours by hand: calm + market-adjusted": 0.7127294708636103,
+    "market-adjusted joint": 0.7020893522945567,
+    "network": 0.8628372048348701
+   },
+   "best": "joint regression (VAR)",
+   "gain": 0.25962638200533744,
+   "se": 0.0040772327735274375
+  },
+  "pull-back": {
+   "hit_se": {
+    "cross-correlation / single regression": 0.006997217336465101,
+    "joint regression (VAR)": 0.010359044781897251,
+    "Granger / Engle-Granger": 0.008985256348706906,
+    "ours by hand: calm joint": 0.008847831302267371,
+    "ours by hand: calm + market-adjusted": 0.00725165558292741,
+    "market-adjusted joint": 0.007728689726056931,
+    "network": 0.011303038893655408
+   },
+   "hit": {
+    "cross-correlation / single regression": 0.33758142169357125,
+    "joint regression (VAR)": 0.26720475785896347,
+    "Granger / Engle-Granger": 0.3096856414613424,
+    "ours by hand: calm joint": 0.2982158028887001,
+    "ours by hand: calm + market-adjusted": 0.3358821863494761,
+    "market-adjusted joint": 0.29708297932597,
+    "network": 0.6564712546020958
+   },
+   "auc": {
+    "cross-correlation / single regression": 0.7346493225183865,
+    "joint regression (VAR)": 0.6815186801306959,
+    "Granger / Engle-Granger": 0.7564817206393356,
+    "ours by hand: calm joint": 0.7002403262065573,
+    "ours by hand: calm + market-adjusted": 0.7121328126697655,
+    "market-adjusted joint": 0.6933544710922083,
+    "network": 0.9139608968951805
+   },
+   "best": "cross-correlation / single regression",
+   "gain": 0.3188898329085245,
+   "se": 0.012103679545946272
+  }
+ },
+ "heavy bounce (1.2 sd, unseen)": {
+  "N": 6,
+  "T": 1000,
+  "markets": 1000,
+  "calibration": 0.02262992225587368,
+  "bins": [
+   [
+    0.0531906932592392,
+    0.0538296177983284,
+    57682
+   ],
+   [
+    0.1402536928653717,
+    0.12694105505943298,
+    30589
+   ],
+   [
+    0.2431418001651764,
+    0.19207808375358582,
+    10553
+   ],
+   [
+    0.34529441595077515,
+    0.26456218957901,
+    5322
+   ],
+   [
+    0.4476337730884552,
+    0.33048349618911743,
+    3392
+   ],
+   [
+    0.5478785634040833,
+    0.4337711036205292,
+    2665
+   ],
+   [
+    0.6474147439002991,
+    0.5433526039123535,
+    2076
+   ],
+   [
+    0.7494514584541321,
+    0.6641221642494202,
+    1834
+   ],
+   [
+    0.8508495688438416,
+    0.7858284711837769,
+    1877
+   ],
+   [
+    0.9698109030723572,
+    0.9431421160697937,
+    4010
+   ]
+  ],
+  "lead-lag": {
+   "hit_se": {
+    "cross-correlation / single regression": 0.007144856356191241,
+    "joint regression (VAR)": 0.006828222054732655,
+    "Granger / Engle-Granger": 0.007714642834900182,
+    "ours by hand: calm joint": 0.006825656349193714,
+    "ours by hand: calm + market-adjusted": 0.003681815700389926,
+    "market-adjusted joint": 0.003343483522577198,
+    "network": 0.011744421264066659
+   },
+   "hit": {
+    "cross-correlation / single regression": 0.1879076584829608,
+    "joint regression (VAR)": 0.21436423598387688,
+    "Granger / Engle-Granger": 0.18922682301209234,
+    "ours by hand: calm joint": 0.2179552949798461,
+    "ours by hand: calm + market-adjusted": 0.1826310003664346,
+    "market-adjusted joint": 0.1857823378526933,
+    "network": 0.38175155734701355
+   },
+   "auc": {
+    "cross-correlation / single regression": 0.6337137879800051,
+    "joint regression (VAR)": 0.6516036987553078,
+    "Granger / Engle-Granger": 0.6438241008423364,
+    "ours by hand: calm joint": 0.6512710996828761,
+    "ours by hand: calm + market-adjusted": 0.6424007308055562,
+    "market-adjusted joint": 0.6447120727849316,
+    "network": 0.7767728839848579
+   },
+   "best": "joint regression (VAR)",
+   "gain": 0.16738732136313667,
+   "se": 0.008804501764694186
+  },
+  "pull-back": {
+   "hit_se": {
+    "cross-correlation / single regression": 0.010328764359074304,
+    "joint regression (VAR)": 0.006334118622515216,
+    "Granger / Engle-Granger": 0.008395151607489207,
+    "ours by hand: calm joint": 0.007891237704348415,
+    "ours by hand: calm + market-adjusted": 0.008502538256749508,
+    "market-adjusted joint": 0.009044398434510229,
+    "network": 0.009221010782606526
+   },
+   "hit": {
+    "cross-correlation / single regression": 0.35055572243917094,
+    "joint regression (VAR)": 0.2916791829378192,
+    "Granger / Engle-Granger": 0.30805046560528687,
+    "ours by hand: calm joint": 0.307299489336137,
+    "ours by hand: calm + market-adjusted": 0.3169119855812556,
+    "market-adjusted joint": 0.3113547611895464,
+    "network": 0.6151997596875939
+   },
+   "auc": {
+    "cross-correlation / single regression": 0.7562870115276238,
+    "joint regression (VAR)": 0.6916813824809357,
+    "Granger / Engle-Granger": 0.7593695016776157,
+    "ours by hand: calm joint": 0.6960503192051221,
+    "ours by hand: calm + market-adjusted": 0.6976947068882623,
+    "market-adjusted joint": 0.6937545556609106,
+    "network": 0.898121825836826
+   },
+   "best": "cross-correlation / single regression",
+   "gain": 0.26464403724842295,
+   "se": 0.015113266951111278
+  }
+ },
+ "15 assets (unseen size)": {
+  "N": 15,
+  "T": 1000,
+  "markets": 300,
+  "calibration": 0.0016922459471970797,
+  "bins": [
+   [
+    0.020018644630908966,
+    0.019273603335022926,
+    187666
+   ],
+   [
+    0.14634886384010315,
+    0.14612486958503723,
+    28941
+   ],
+   [
+    0.24123206734657288,
+    0.24222096800804138,
+    12373
+   ],
+   [
+    0.3452971875667572,
+    0.3484848439693451,
+    5610
+   ],
+   [
+    0.4469854533672333,
+    0.42884302139282227,
+    3682
+   ],
+   [
+    0.5481546521186829,
+    0.5418719053268433,
+    2842
+   ],
+   [
+    0.6491286754608154,
+    0.6222403645515442,
+    2446
+   ],
+   [
+    0.7498601078987122,
+    0.7222222089767456,
+    2088
+   ],
+   [
+    0.8511665463447571,
+    0.8554778695106506,
+    2145
+   ],
+   [
+    0.9685394763946533,
+    0.9607796669006348,
+    4207
+   ]
+  ],
+  "lead-lag": {
+   "hit_se": {
+    "cross-correlation / single regression": 0.012332145288909762,
+    "joint regression (VAR)": 0.011726939772935381,
+    "Granger / Engle-Granger": 0.0087427645279231,
+    "ours by hand: calm joint": 0.011938121641626543,
+    "ours by hand: calm + market-adjusted": 0.0090664533737387,
+    "market-adjusted joint": 0.012794280261528566,
+    "network": 0.018103331305527073
+   },
+   "hit": {
+    "cross-correlation / single regression": 0.1709448388858547,
+    "joint regression (VAR)": 0.2530720917531404,
+    "Granger / Engle-Granger": 0.1887629710540688,
+    "ours by hand: calm joint": 0.2929410158383397,
+    "ours by hand: calm + market-adjusted": 0.3003823047515019,
+    "market-adjusted joint": 0.2628345166575642,
+    "network": 0.5538640087383944
+   },
+   "auc": {
+    "cross-correlation / single regression": 0.6681814185661199,
+    "joint regression (VAR)": 0.6777669396000974,
+    "Granger / Engle-Granger": 0.669578814904196,
+    "ours by hand: calm joint": 0.690527868788444,
+    "ours by hand: calm + market-adjusted": 0.6982227917364661,
+    "market-adjusted joint": 0.6837280206823908,
+    "network": 0.9069976952311971
+   },
+   "best": "joint regression (VAR)",
+   "gain": 0.300791916985254,
+   "se": 0.012160451833498748
+  },
+  "pull-back": {
+   "hit_se": {
+    "cross-correlation / single regression": 0.026752853046805674,
+    "joint regression (VAR)": 0.010711705241675296,
+    "Granger / Engle-Granger": 0.03667788399385084,
+    "ours by hand: calm joint": 0.010656820652391048,
+    "ours by hand: calm + market-adjusted": 0.009361518566588047,
+    "market-adjusted joint": 0.009615632849200072,
+    "network": 0.025273134392444052
+   },
+   "hit": {
+    "cross-correlation / single regression": 0.3011006289308176,
+    "joint regression (VAR)": 0.16705974842767296,
+    "Granger / Engle-Granger": 0.3248820754716981,
+    "ours by hand: calm joint": 0.16882861635220126,
+    "ours by hand: calm + market-adjusted": 0.18229166666666666,
+    "market-adjusted joint": 0.1779677672955975,
+    "network": 0.6300117924528302
+   },
+   "auc": {
+    "cross-correlation / single regression": 0.7252625727972182,
+    "joint regression (VAR)": 0.5981892737494487,
+    "Granger / Engle-Granger": 0.75780867142651,
+    "ours by hand: calm joint": 0.6006989501805926,
+    "ours by hand: calm + market-adjusted": 0.6056684329896502,
+    "market-adjusted joint": 0.6033762969227586,
+    "network": 0.9122556960839222
+   },
+   "best": "Granger / Engle-Granger",
+   "gain": 0.3051297169811321,
+   "se": 0.030321663081501752
+  }
+ },
+ "null": {
+  "network50": 0.39500001072883606,
+  "network80": 0.07500000298023224,
+  "var_bh": 2.365,
+  "granger_bh": 5.0975,
+  "candidates": 120.0
+ }
+}

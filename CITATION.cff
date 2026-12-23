@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use LinkPFN, please cite it."
+title: "LinkPFN: finding linked prices with a network trained on simulated markets"
+type: software
+authors:
+  - family-names: Obidimalor
+    given-names: Chisom
+version: 0.1.0
+date-released: 2026-12-23
+license: MIT
+repository-code: "https://github.com/chisom-OOO/linkpfn"
+keywords: [lead-lag, cointegration, prior-data fitted networks, synthetic data, time series, market microstructure]
+references:
+  - type: article
+    title: "TempoPFN: Synthetic Pre-training of Linear RNNs for Zero-shot Time Series Forecasting"
+    authors:
+      - { family-names: Moroshan, given-names: Vladyslav }
+      - { family-names: Siems, given-names: Julien }
+      - { family-names: Zela, given-names: Arber }
+      - { family-names: Carstensen, given-names: Timur }
+      - { family-names: Hutter, given-names: Frank }
+    year: 2025
+    url: "https://arxiv.org/abs/2510.25502"

@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LinkPFN: which prices move together?</title>
+<meta name="claude:search" content="Live demo of LinkPFN, a small neural network that finds which prices lead and which get pulled back. You draw links between six simulated assets on a ring diagram, and the network and a Granger test try to find them from the price lines alone. Pale green page with blue and magenta arrows. Lead-lag and cointegration detector.">
+<meta name="description" content="A small network, trained only on simulated markets, that finds which assets lead and which get pulled back.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 12Q4 3 13 4' fill='none' stroke='%231d55e5' stroke-width='2'/%3E%3Ccircle cx='3' cy='12' r='2.6' fill='%23103a31'/%3E%3Ccircle cx='13' cy='4' r='2.6' fill='%23103a31'/%3E%3C/svg%3E">
+<style>
+@font-face{font-family:Bricolage;src:url(bricolage.woff2) format("woff2");font-weight:200 800;font-display:swap}
+:root{--paper:#f2f7f4;--ink:#103a31;--lead:#1d55e5;--pull:#d1006c;--soft:#54736a;--rule:#c5d8cf}
+*{box-sizing:border-box}html{color-scheme:light}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 1.0625rem/1.55 Bricolage,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.wrap{width:min(1160px,100% - 2.5rem);margin-inline:auto}
+header{display:flex;justify-content:space-between;align-items:baseline;padding-block:1.3rem}header b{font-weight:750;font-size:1.2rem;letter-spacing:-.02em}nav a{margin-left:1.3rem}
+a{color:inherit;text-underline-offset:.2em}a:focus-visible,button:focus-visible,input:focus-visible,circle:focus-visible{outline:3px solid var(--lead);outline-offset:2px}
+h1{font-weight:750;font-size:clamp(2.3rem,6vw,4.4rem);line-height:.98;letter-spacing:-.04em;margin:1.8rem 0 1rem;max-width:16ch;text-wrap:balance}
+h2{font-weight:700;font-size:clamp(1.45rem,2.6vw,2rem);line-height:1.12;letter-spacing:-.025em;margin:0 0 .8rem}
+p{max-width:64ch;margin:0 0 1rem}.lede{font-size:1.2rem;line-height:1.48}
+.tools{display:flex;flex-wrap:wrap;gap:.6rem 1.2rem;align-items:center;margin:1.8rem 0 .4rem}
+button{font:600 .98rem Bricolage,sans-serif;color:var(--ink);background:none;border:1.5px solid var(--ink);padding:.42rem .9rem;cursor:pointer}
+button[aria-pressed=true]{color:#fff;background:var(--c);border-color:var(--c)}.pick{display:flex}.pick button+button{border-left:0}
+label{display:flex;align-items:center;gap:.55rem}input[type=range]{accent-color:var(--ink);width:120px}
+.rings{display:grid;grid-template-columns:repeat(3,1fr);gap:0 1.4rem}
+.rings figure{margin:0;border-top:2px solid var(--ink);padding-top:.7rem}.rings figcaption{font-weight:700;font-size:1.12rem}.rings figcaption small{display:block;font-weight:400;font-size:.95rem;color:var(--soft);min-height:1.5em}
+.rings svg{display:block;width:100%;height:auto;touch-action:none;user-select:none}
+#draw .node{cursor:crosshair}#draw .edge{cursor:pointer}
+.node circle{fill:var(--ink)}.node text{fill:#fff;font:700 15px Bricolage,sans-serif;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.lag{font:700 12px Bricolage,sans-serif;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.score{font-size:1.02rem;min-height:3.2em;margin:.2rem 0 0}.score b{font-weight:750}
+canvas{display:block;width:100%;height:190px;margin-top:.6rem}
+.key{display:flex;flex-wrap:wrap;gap:.3rem 1.5rem;color:var(--soft);font-size:.96rem}.key svg{width:34px;height:10px;margin-right:.4rem}
+section{padding-top:clamp(3.2rem,7vw,5.5rem)}
+table{border-collapse:collapse;width:100%;max-width:860px;margin:.6rem 0 1rem}th,td{text-align:right;padding:.5rem .6rem;border-bottom:1px solid var(--rule);font-weight:400}th:first-child,td:first-child{text-align:left;padding-left:0}thead th{color:var(--soft);font-size:.95rem;border-color:var(--ink)}tbody td:nth-child(2){font-weight:750}.scroll{overflow-x:auto}
+footer{padding:4rem 0 2.5rem;color:var(--soft)}
+@media(max-width:760px){.rings{grid-template-columns:1fr;gap:1.6rem}.rings svg{max-width:360px;margin-inline:auto}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><b>LinkPFN</b><nav><a href="https://github.com/chisom-OOO/linkpfn">Code</a><a href="https://github.com/chisom-OOO/linkpfn/blob/main/paper/linkpfn.pdf">Paper</a></nav></header>
+<main>
+<h1>Draw a link.<br>See who finds it.</h1>
+<p class="lede">You decide which of six assets follow each other. The network and the standard test only see the prices. Both run live in this page.</p>
+<div class="tools"><span class="pick" role="group" aria-label="Kind of link"><button id="k0" aria-pressed="true" style="--c:var(--lead)">Follows</button><button id="k1" aria-pressed="false" style="--c:var(--pull)">Gets pulled back</button></span>
+<label>Strength <input id="str" type="range" min="5" max="35" value="17"></label><label>Price noise <input id="noise" type="range" min="0" max="100" value="40"></label><button id="mix">New market</button><button id="clear">Clear links</button></div>
+<div class="rings">
+<figure id="draw"><figcaption>The truth <small>Drag to link two assets. Click to cut.</small></figcaption><svg viewBox="0 0 340 310" role="img" aria-label="The links you drew"></svg><p class="score" id="s0"></p></figure>
+<figure id="net"><figcaption>LinkPFN <small>Links it calls more likely than not</small></figcaption><svg viewBox="0 0 340 310" role="img" aria-label="Links the network found"></svg><p class="score" id="s1" aria-live="polite"></p></figure>
+<figure id="std"><figcaption>Granger and Engle-Granger <small>Significant at 5%, corrected for many tests</small></figcaption><svg viewBox="0 0 340 310" role="img" aria-label="Links the standard tests found"></svg><p class="score" id="s2"></p></figure>
+</div>
+<canvas id="px" aria-label="The six prices, the only thing either method sees"></canvas>
+<p class="key"><span><svg viewBox="0 0 34 10"><path d="M1 5h32" stroke="#1d55e5" stroke-width="3"/></svg>B copies A's moves, a few ticks later (the number)</span><span><svg viewBox="0 0 34 10"><path d="M1 5h32" stroke="#d1006c" stroke-width="3" stroke-dasharray="6 4"/></svg>B drifts from A, then gets pulled back</span><span id="count"></span></p>
+<section>
+<h2>Why the network finds more</h2>
+<p>A Granger test looks at one pair at a time. When every price shares the same market move, it sees links that aren't there. An Engle-Granger test struggles to tell which asset is being pulled, so it often marks both directions. The network looks at all the pairs together, so one strong link can explain the weak ones around it.</p>
+<p>It learned this from two million simulated markets where every link was known. It has never been trained on a real price.</p>
+<div class="scroll"><table>
+<thead><tr><th>Simulated markets, six assets, 1,000 ticks</th><th>LinkPFN</th><th>Best standard test</th></tr></thead>
+<tbody><tr><td>Lead-lag links found, at 5% false alarms</td><td>56%</td><td>28%</td></tr><tr><td>Pull-back links found, at 5% false alarms</td><td>67%</td><td>39%</td></tr><tr><td>False links claimed when there are none</td><td>0.4</td><td>2.4</td></tr></tbody></table></div>
+</section>
+<section>
+<h2>Real prices are harder</h2>
+<p>On one-minute crypto prices from 2018 to 2021, its lead-lag ranking beat two regression tests and was level with a Granger test. Its pull-back links did not hold up: of those it called over 80% likely, 3% kept working. The market above is simulated, which is the network's home ground.</p>
+</section>
+
+</main>
+<footer>Chisom Obidimalor. MIT licence. Not trading advice.</footer>
+</div>
+<script src="linkpfn.js"></script><script src="app.js"></script>
+</body></html>

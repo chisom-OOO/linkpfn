@@ -1,0 +1,70 @@
+{
+ "cross-correlation / single regression": {
+  "hit": 0.24621429940578876,
+  "auc": 0.6921781238092928
+ },
+ "joint regression (VAR)": {
+  "hit": 0.24487253210657467,
+  "auc": 0.6671823336301683
+ },
+ "Granger / Engle-Granger": {
+  "hit": 0.2527314548591144,
+  "auc": 0.6855174570590536
+ },
+ "ours by hand: calm joint": {
+  "hit": 0.2881924477669158,
+  "auc": 0.685500487838034
+ },
+ "ours by hand: calm + market-adjusted": {
+  "hit": 0.272187080697719,
+  "auc": 0.684094861673469
+ },
+ "market-adjusted joint": {
+  "hit": 0.23404255319148937,
+  "auc": 0.668015993019014
+ },
+ "linkpfn": {
+  "hit": 0.4787234042553192,
+  "auc": 0.8257687726145421
+ },
+ "CP mlp minmax": {
+  "hit": 0.062200498370711135,
+  "auc": 0.5206427441281545
+ },
+ "CP unidirectional minmax": {
+  "hit": 0.24640598044853365,
+  "auc": 0.6299250147602832
+ },
+ "CP bidirectional minmax": {
+  "hit": 0.25196473068813496,
+  "auc": 0.6338030347711558
+ },
+ "CP convMixer minmax": {
+  "hit": 0.059708644815027793,
+  "auc": 0.49833972917247005
+ },
+ "CP transformer minmax": {
+  "hit": 0.24113475177304963,
+  "auc": 0.6154005023879422
+ },
+ "CP mlp zscore": {
+  "hit": 0.057791834387579066,
+  "auc": 0.5123902654462605
+ },
+ "CP unidirectional zscore": {
+  "hit": 0.14078972589610889,
+  "auc": 0.5356976819425338
+ },
+ "CP bidirectional zscore": {
+  "hit": 0.06258386045620089,
+  "auc": 0.5063550196781089
+ },
+ "CP convMixer zscore": {
+  "hit": 0.07427640406363811,
+  "auc": 0.49507834582610377
+ },
+ "CP transformer zscore": {
+  "hit": 0.1223883457926011,
+  "auc": 0.5423937179943785
+ }
+}

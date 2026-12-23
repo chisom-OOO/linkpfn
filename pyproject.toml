@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+[project]
+name = "linkpfn"
+version = "0.1.0"
+description = "Finds which prices lead and which get pulled back, with a network trained only on simulated markets"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "Chisom Obidimalor" }]
+dependencies = ["numpy", "torch"]
+[project.optional-dependencies]
+research = ["numba", "scipy", "scikit-learn", "pandas"]
+[project.urls]
+Homepage = "https://github.com/chisom-OOO/linkpfn"
+[tool.setuptools]
+packages = ["linkpfn"]
+[tool.setuptools.package-data]
+linkpfn = ["linkpfn.pt"]

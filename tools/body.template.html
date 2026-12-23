@@ -1,0 +1,12 @@
+<section>
+<h2>Why the network finds more</h2>
+<p>A Granger test looks at one pair at a time. When every price shares the same market move, it sees links that aren't there. An Engle-Granger test struggles to tell which asset is being pulled, so it often marks both directions. The network looks at all the pairs together, so one strong link can explain the weak ones around it.</p>
+<p>It learned this from two million simulated markets where every link was known. It has never been trained on a real price.</p>
+<div class="scroll"><table>
+<thead><tr><th>Simulated markets, six assets, 1,000 ticks</th><th>LinkPFN</th><th>Best standard test</th></tr></thead>
+<tbody><tr><td>Lead-lag links found, at 5% false alarms</td><td>@LL@%</td><td>@LLb@%</td></tr><tr><td>Pull-back links found, at 5% false alarms</td><td>@PB@%</td><td>@PBb@%</td></tr><tr><td>False links claimed when there are none</td><td>@Null@</td><td>@NullV@</td></tr></tbody></table></div>
+</section>
+<section>
+<h2>Real prices are harder</h2>
+<p>On one-minute crypto prices from 2018 to 2021, its lead-lag ranking beat two regression tests and was level with a Granger test. Its pull-back links did not hold up: of those it called over 80% likely, @EPBhold@% kept working. The market above is simulated, which is the network's home ground.</p>
+</section>
