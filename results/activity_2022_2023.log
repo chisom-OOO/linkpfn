@@ -1,0 +1,22 @@
+python tools\activity.py exam 2022-01:2023-12
+2022-01-01 to 2023-12-17, 1031 windows. Real links: one minute 15.8%, two 2.1%, three 0.6%, pull-back 2.2%
+
+AUC (0.5 = guessing)                             1 min   2 min   3 min  pull-back
+rule: the one that moves less often follows      0.840   0.740   0.516      0.731
+rule: the one that trades less follows           0.743   0.655   0.506      0.626
+Granger / Engle-Granger                          0.778   0.607   0.507      0.713
+network, prices only                             0.797   0.709   0.548      0.786
+simple model + activity (straight lines)         0.757   0.702   0.539      0.766
+simple model + activity (decision trees)         0.701   0.588   0.466      0.745
+network + activity                               0.796   0.692   0.533      0.781
+
+network + activity, one minute, minus:
+  rule: the one that moves less often follows -0.044 [-0.058, -0.025]
+  rule: the one that trades less follows      +0.053 [+0.039, +0.067]
+  Granger / Engle-Granger                     +0.018 [-0.001, +0.038]
+  network, prices only                        -0.001 [-0.007, +0.006]
+  simple model + activity (straight lines)    +0.039 [+0.031, +0.048]
+  simple model + activity (decision trees)    +0.095 [+0.084, +0.105]
+
+Pass marks: beats both rules: FAIL, beats prices only: FAIL, beats simple models: PASS
+Average gap between stated and true chance: network, prices only 6 points, simple model + activity (straight lines) 14 points, simple model + activity (decision trees) 9 points, network + activity 6 points

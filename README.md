@@ -44,24 +44,22 @@ There is no answer sheet for a real market, so every method reads 1,000 minutes 
 
 If you test for lead-lag links on short-interval prices, try the one-line rule first. **Don't trade on this network's output.**
 
-## In progress: trading activity
+## Reading trading activity didn't fix it
 
-The simulator above draws "how often a price moves" at random, so it says nothing about who follows. Real markets disagree: small, quiet coins follow big, busy ones. A new simulator, [`sim_activity.py`](linkpfn/sim_activity.py), gives every asset a size that drives how much it trades, how often it updates and who it follows. The network now also reads how much each coin trades.
+Small, quiet coins tend to follow big, busy ones, and the simulator above ignores that. So we built a second one, [`sim_activity.py`](linkpfn/sim_activity.py), where an asset's size drives how much it trades, how often it updates and who it follows. The network was also given how much each coin trades. Then we wrote down three pass marks and ran it once on 2022 and 2023, two years nothing here had seen.
 
-| One-minute links, July 2018 to March 2021 | AUC |
-|---|---:|
-| Rule: the one that moves less often follows | 0.721 |
-| Rule: the one that trades less follows | 0.792 |
-| Old simulator, no real prices | 0.648 |
-| New simulator, no real prices | 0.782 |
-| Best simple model fitted on the same clues | 0.845 |
-| New simulator, then real prices before July 2018 | **0.856** |
+| One-minute links, AUC | 2018 to 2021 (practice) | 2022 to 2023 (exam) |
+|---|---:|---:|
+| Rule: the one that moves less often follows | 0.721 | **0.840** |
+| Rule: the one that trades less follows | 0.792 | 0.743 |
+| Granger test | 0.722 | 0.778 |
+| Best simple model fitted on the same clues | 0.845 | 0.757 |
+| Network, prices only | 0.826 | 0.797 |
+| Network, prices and trading activity | **0.856** | 0.796 |
 
-This is a practice exam, because these years were looked at while building it. The real one is Binance, 2022 and 2023, which nothing here has seen. The three pass marks are written at the top of [`tools/activity.py`](tools/activity.py), and were committed before it was run:
+It passed all three marks in practice and missed two of three in the exam. The one-line rule beat it by 0.044 (95% range 0.025 to 0.058), and trading activity added nothing. The network did beat the simple models that saw the same clues, by at least 0.039. The released weights are unchanged. The full printout is in [`results/activity_2022_2023.log`](results/activity_2022_2023.log).
 
-```
-python tools/activity.py exam 2022-01:2023-12
-```
+Which coin follows does depend on size and activity, but how it depends changed between the two periods. The one-line rule has now won both periods after March 2021.
 
 ## Use it
 
@@ -103,7 +101,7 @@ Causal Pretraining was not trained on prices, so this shows how far a general mo
 - **When followers take longer than three ticks.** It only looks at lags of one to three.
 - **When you need a profit.** Nothing here includes trading costs.
 
-We set pass marks before testing. On our first, simpler simulator it missed three of five: it finds 73% of lead-lag links against 72% for a joint regression, short of the 5-point lead we asked for. It also missed the mark we set for 2025 to 2026. The paper has the details.
+We set pass marks before testing. On our first, simpler simulator it missed three of five: it finds 73% of lead-lag links against 72% for a joint regression, short of the 5-point lead we asked for. It also missed the marks we set for 2022 to 2023 and for 2025 to 2026. The paper has the details.
 
 ## Reproduce it
 

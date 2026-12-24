@@ -9,7 +9,7 @@
 \raggedbottom
 \begin{document}\maketitle
 \begin{abstract}\noindent
-Anyone trading several assets wants to know which ones lead, and which ones get pulled back together after drifting apart. We train a small network, LinkPFN, on about two million simulated markets in which every link is known. On held-out simulated markets it finds \NLL\% of lead-lag links at a 5\% false-alarm rate, against \NLLb\% for the best of three standard tests, and \NPB\% of pull-back links against \NPBb\%, with calibrated probabilities. Little of this survives on real prices. We mark each method on one-minute cryptocurrency data by what the following 20{,}000 minutes show. The simulator-trained network trails a Granger test, and its pull-back links do not hold up. Further training on older real prices, with those later outcomes as answers, puts it ahead of every test in 2018 to 2021 (AUC \NONet{} against \NOGr{} for Granger). In 2025 to 2026 the lead is gone (\NNNet{} against \NNGr), and a one-line rule, that the coin whose price moves less often is the follower, beats every test at \NNRule. Starting from the simulator did help when the market changed: the same network trained on real prices alone scores \NNCtl. Code, weights, the simulator and a browser demo are public.
+Anyone trading several assets wants to know which ones lead, and which ones get pulled back together after drifting apart. We train a small network, LinkPFN, on about two million simulated markets in which every link is known. On held-out simulated markets it finds \NLL\% of lead-lag links at a 5\% false-alarm rate, against \NLLb\% for the best of three standard tests, and \NPB\% of pull-back links against \NPBb\%, with calibrated probabilities. Little of this survives on real prices. We mark each method on one-minute cryptocurrency data by what the following 20{,}000 minutes show. The simulator-trained network trails a Granger test, and its pull-back links do not hold up. Further training on older real prices, with those later outcomes as answers, puts it ahead of every test in 2018 to 2021 (AUC \NONet{} against \NOGr{} for Granger). In 2025 to 2026 the lead is gone (\NNNet{} against \NNGr), and a one-line rule, that the coin whose price moves less often is the follower, beats every test at \NNRule. Starting from the simulator did help when the market changed: the same network trained on real prices alone scores \NNCtl. A second version that also reads how much each coin trades passed our tests on 2018 to 2021 and failed on the unseen years 2022 and 2023, where the same rule scored 0.840 against 0.796. Code, weights, the simulator and a browser demo are public.
 \end{abstract}
 
 \section{Introduction}
@@ -96,10 +96,27 @@ Before comparing anything we fixed five pass marks on a first, simpler simulator
 
 Before scoring the network trained on both kinds of data on 2025 to 2026, we set one more: it had to beat the Granger test and the fitted combination at one minute, with both intervals above zero. It missed both.
 
+\section{A second attempt: trading activity}\label{sec:act}
+The simulator of Section~\ref{sec:sim} draws at random how often a price moves, so it says nothing about who follows. In real markets, small and quiet coins tend to follow large and busy ones. We built a second simulator in which an asset's size drives how much it trades, how often its price updates and which assets it follows, and we gave the network two more inputs per asset: how much money it trades relative to the group, and the share of minutes with no trade. Both this network and one that reads prices only were then trained on real prices up to March 2021.
+
+Before scoring 2022 to 2023, which nothing had seen, we set three marks at one minute, each needing its whole 95\% interval above zero: beat both one-line rules, beat the same network without activity, and beat the best simple model fitted on the same clues. In a practice run on 2018 to 2021, trained on earlier data only, it had passed all three. In 2022 to 2023 it missed the first two (Table~\ref{tab:act}). The rule that the coin moving less often follows is ahead by 0.044 (0.025 to 0.058), and activity changes the score by $-0.001$ ($-0.007$ to $0.006$). It passed the third by 0.039 (0.031 to 0.048). The rule based on trading volume fell from 0.792 to 0.743 between the periods while the rule based on price moves rose from 0.721 to 0.840, so the clue the simulator was built around did not keep its meaning.
+
+\begin{table}[h]\centering\small
+\caption{One-minute AUC. The practice run covers July 2018 to March 2021 (553 windows), the exam January 2022 to December 2023 (1{,}031 windows).}\label{tab:act}
+\begin{tabular}{@{}lrr@{}}\toprule
+ & Practice & Exam\\\midrule
+Moves less often, so follows & 0.721 & \textbf{0.840}\\
+Trades less, so follows & 0.792 & 0.743\\
+Granger test & 0.722 & 0.778\\
+Best simple model, same clues & 0.845 & 0.757\\
+Network, prices only & 0.826 & 0.797\\
+Network, prices and activity & \textbf{0.856} & 0.796\\\bottomrule
+\end{tabular}\end{table}
+
 \section{Limits and lessons}
 LinkPFN looks at three lags only, and a strong link at one tick is occasionally reported at two as well. A lead-lag link here means that one asset's past helps predict another's price; it is not evidence of cause, and we have not subtracted trading costs. All real tests use cryptocurrencies. The judge is itself a regression on printed prices, so it also counts links that exist only because one price is slow to update. The success of the one-line rule suggests that many of them are of this kind. Those links are hard to trade.
 
-Two lessons may be useful to others. Anyone testing for lead-lag links at short intervals should report the one-line rule beside their method. And a gain measured on one later period can vanish in the next: ours held from 2018 to 2021 and was gone by 2025.
+Two lessons may be useful to others. Anyone testing for lead-lag links at short intervals should report the one-line rule beside their method. And a gain measured on one later period can vanish in the next: ours held from 2018 to 2021 and was gone in 2022 to 2023 and again in 2025 to 2026.
 
 \paragraph{Code.} \url{https://github.com/chisom-OOO/linkpfn}. An AI assistant (Claude) was used to write code and draft text. The author is responsible for the content.
 
