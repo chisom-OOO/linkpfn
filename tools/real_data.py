@@ -15,9 +15,9 @@ def bitfinex(root):
     return pd.read_pickle(pk)
 
 
-def binance(span, coins='BTC ETH XRP LTC EOS ADA BNB SOL DOGE LINK AVAX DOT'.split()):
+def binance(span, money=False, coins='BTC ETH XRP LTC EOS ADA BNB SOL DOGE LINK AVAX DOT'.split()):
     """Free monthly files from data.binance.vision, kept in data/. A minute with no trades counts as not seen."""
-    a, b = span.split(':'); S = {}; os.makedirs('data', exist_ok=True)
+    a, b = span.split(':'); S = {}; M = {}; os.makedirs('data', exist_ok=True)
     for c in coins:
         x = []
         for m in pd.period_range(a, b, freq='M'):
@@ -26,9 +26,20 @@ def binance(span, coins='BTC ETH XRP LTC EOS ADA BNB SOL DOGE LINK AVAX DOT'.spl
                 if not os.path.exists(f): q = urllib.request.urlopen(f'https://data.binance.vision/data/spot/monthly/klines/{c}USDT/1m/{c}USDT-1m-{m}.zip').read(); open(f, 'wb').write(q)
             except urllib.error.HTTPError: continue
             with zipfile.ZipFile(f) as z: k = pd.read_csv(io.BytesIO(z.read(z.namelist()[0])), header=None)
-            k = k[pd.to_numeric(k[0], errors='coerce').notna()].astype(float); k[0] = np.where(k[0] > 1e14, k[0] // 1000, k[0]); x.append(k[k[5] > 0].set_index(0)[4])
-        if x: S[c] = pd.concat(x); S[c].index = S[c].index.astype('int64'); print(c, len(S[c]), 'minutes', flush=True)
-    return fill(pd.DataFrame(S))
+            k = k[pd.to_numeric(k[0], errors='coerce').notna()].astype(float); k[0] = np.where(k[0] > 1e14, k[0] // 1000, k[0]); x.append(k[k[5] > 0].set_index(0)[[4, 7]])
+        if x: k = pd.concat(x); k.index = k.index.astype('int64'); S[c], M[c] = k[4], k[7]; print(c, len(S[c]), 'minutes', flush=True)
+    return (fill(pd.DataFrame(S)), fill(pd.DataFrame(M)).fillna(0.)) if money else fill(pd.DataFrame(S))
+
+
+def bitfinex_money(root):
+    """Dollars traded per minute, on the same grid as bitfinex()."""
+    P = bitfinex(root); d = {c: pd.concat([pd.read_csv(f, sep='\t', usecols=['MTS', 'CLOSE', 'VOLUME']) for f in glob.glob(f'{root}/{c}/{c}_*_USD.csv')]).drop_duplicates('MTS').set_index('MTS') for c in P.columns}
+    return P, pd.DataFrame({c: x.CLOSE * x.VOLUME for c, x in d.items()}).reindex(P.index).fillna(0.)
+
+
+def traded(M, D):
+    """Money traded in each window of D: windows, coins, minutes."""
+    m = M.to_numpy(); return np.stack([m[s:s + W][:, c].T for s, c in zip(D['at'], D['coins'])])
 
 
 def regress(y, X):
@@ -54,7 +65,7 @@ def answers(R, F):
 
 def windows(P, step=W, start=None, stop=None, seed=0, past=False):
     """Every `step` minutes: six randomly drawn coins that trade in at least 80% of minutes. `past` also runs the long test on the 20,000 minutes BEFORE the window ends."""
-    seen = P.notna().to_numpy(); r = np.diff(np.log(P.ffill().to_numpy()), axis=0, prepend=np.nan); idx = P.index.to_numpy(); rng = np.random.default_rng(seed); out = dict(start=[], R=[], L=[], future=[], past=[]); c1 = np.vstack([np.zeros(seen.shape[1]), np.cumsum(seen, 0)]); c2 = np.vstack([np.zeros(seen.shape[1]), np.cumsum(~np.isfinite(r), 0)])
+    seen = P.notna().to_numpy(); r = np.diff(np.log(P.ffill().to_numpy()), axis=0, prepend=np.nan); idx = P.index.to_numpy(); rng = np.random.default_rng(seed); out = dict(start=[], R=[], L=[], future=[], past=[], coins=[], at=[]); c1 = np.vstack([np.zeros(seen.shape[1]), np.cumsum(seen, 0)]); c2 = np.vstack([np.zeros(seen.shape[1]), np.cumsum(~np.isfinite(r), 0)])
     for s in range(1, len(P) - W - LONG, step):
         if start and idx[s] < start or stop and idx[s] + (W + LONG) * 60000 > stop: continue
         ok = [c for c in range(seen.shape[1]) if (c1[s + 2 * W] - c1[s])[c] / (2 * W) >= MINTRADE and (c1[s + W + LONG] - c1[s])[c] / (W + LONG) >= .6 * MINTRADE and c2[s + W + LONG][c] == c2[s][c] and seen[max(0, s - 5000):s, c].any()]
@@ -62,5 +73,5 @@ def windows(P, step=W, start=None, stop=None, seed=0, past=False):
         c = np.sort(rng.choice(ok, N, False)); R = r[s:s + W, c].T; F = r[s + W:s + W + LONG, c].T
         if past:
             a = s + W - LONG; good = a > 0 and (c2[s + W] - c2[a])[c].max() == 0 and ((c1[s + W] - c1[a])[c] / LONG).min() >= .6 * MINTRADE; out['past'].append(long_test(r[a:s + W, c].T) if good else np.full((N, N, 3), np.nan))
-        out['start'].append(idx[s]); out['L'].append(answers(R, F)); sd = R.std(1, keepdims=True); out['R'].append((R / sd).astype(np.float32)); out['future'].append((np.concatenate([R[:, -3:], F[:, :W]], 1) / sd).astype(np.float32))
+        out['start'].append(idx[s]); out['coins'].append(c); out['at'].append(s); out['L'].append(answers(R, F)); sd = R.std(1, keepdims=True); out['R'].append((R / sd).astype(np.float32)); out['future'].append((np.concatenate([R[:, -3:], F[:, :W]], 1) / sd).astype(np.float32))
     return {k: np.array(v) for k, v in out.items()}

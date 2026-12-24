@@ -42,3 +42,13 @@ def test_browser_matches(tmp_path):
     for N, T in ((3, 1000), (6, 700)):
         R, _ = markets(2, N, T, 77); p, _ = n.probs(torch.from_numpy(R)); c += [dict(R=R[i].tolist(), p=p[i].tolist()) for i in range(2)]
     f = tmp_path / 'c.json'; f.write_text(json.dumps(c)); o = json.loads(subprocess.check_output(['node', os.path.join(ROOT, 'tests', 'browser_check.js'), str(f)])); assert o['worst'] < 1e-3
+
+
+def test_activity_inputs():
+    """Leaving activity out changes nothing, and putting it in reaches the answer."""
+    from linkpfn.model import LinkNet, activity, evidence; from linkpfn.sim_activity import markets as sized
+    R, L, V = sized(4, 5, 500, 7); assert np.isfinite(R).all() and set(np.unique(L)) <= {0, 1} and V.shape == (4, 5, 2)
+    old = load(); new = LinkNet(activity=True); new.load_state_dict(old.state_dict(), strict=False); e, A, p, n, _ = evidence(torch.from_numpy(R)); v = activity(torch.rand(4, 5, 500))
+    with torch.no_grad(): assert torch.equal(old(e, A, p, n), new(e, A, p, n)) and torch.equal(old(e, A, p, n), new(e, A, p, n, v))
+    new = load(os.path.join(ROOT, 'results', 'linkpfn-activity.pt'))
+    with torch.no_grad(): assert not torch.equal(new(e, A, p, n, v), new(e, A, p, n, v.flip(1)))

@@ -44,6 +44,25 @@ There is no answer sheet for a real market, so every method reads 1,000 minutes 
 
 If you test for lead-lag links on short-interval prices, try the one-line rule first. **Don't trade on this network's output.**
 
+## In progress: trading activity
+
+The simulator above draws "how often a price moves" at random, so it says nothing about who follows. Real markets disagree: small, quiet coins follow big, busy ones. A new simulator, [`sim_activity.py`](linkpfn/sim_activity.py), gives every asset a size that drives how much it trades, how often it updates and who it follows. The network now also reads how much each coin trades.
+
+| One-minute links, July 2018 to March 2021 | AUC |
+|---|---:|
+| Rule: the one that moves less often follows | 0.721 |
+| Rule: the one that trades less follows | 0.792 |
+| Old simulator, no real prices | 0.648 |
+| New simulator, no real prices | 0.782 |
+| Best simple model fitted on the same clues | 0.845 |
+| New simulator, then real prices before July 2018 | **0.856** |
+
+This is a practice exam, because these years were looked at while building it. The real one is Binance, 2022 and 2023, which nothing here has seen. The three pass marks are written at the top of [`tools/activity.py`](tools/activity.py), and were committed before it was run:
+
+```
+python tools/activity.py exam 2022-01:2023-12
+```
+
 ## Use it
 
 ```

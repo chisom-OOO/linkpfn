@@ -72,24 +72,35 @@ def evidence(R):
     return e, A, pair, n, tests
 
 
+def activity(money):
+    """money: B,N,T traded per tick. Out: B,N,2, the log of the total against the group's average, and the share of ticks with no trade."""
+    m = torch.as_tensor(money, dtype=torch.float32); v = (m.sum(-1) + 1).log()
+    return torch.stack([(v - v.mean(1, keepdim=True)).clamp(-5, 5), (m == 0).float().mean(-1)], -1)
+
+
 class LinkNet(nn.Module):
-    def __init__(s, d=88, layers=2):
+    def __init__(s, d=88, layers=2, activity=False):
         super().__init__(); f = 2 * (3 + SUB); s.f = f
         s.inp = nn.Sequential(nn.Linear(2 * f + 16 + 8 + 5 + 2, d), nn.GELU(), nn.Linear(d, d), nn.GELU())
         s.mix = nn.ModuleList([nn.Sequential(nn.LayerNorm(5 * d), nn.Linear(5 * d, d), nn.GELU(), nn.Linear(d, d)) for _ in range(layers)])
         s.out = nn.Sequential(nn.LayerNorm(d), nn.Linear(d, 1)); s.cfg = dict(d=d, layers=layers)
+        if activity:                                                            # also reads how much each asset trades
+            s.act = nn.Linear(4, d, bias=False); nn.init.zeros_(s.act.weight); s.cfg['activity'] = True
 
-    def forward(s, e, A, pair, n):
+    def forward(s, e, A, pair, n, V=None):
         B, N, _, K, _ = e.shape; a = torch.asinh(e)
         typ = torch.eye(5)[None, None, None, :4].expand(B, N, N, 4, 5).clone(); typ[:, torch.arange(N), torch.arange(N), :, 4] = 1
         x = torch.cat([a, a.transpose(1, 2), A[:, :, None, None].expand(B, N, N, 4, 8), A[:, None, :, None].expand(B, N, N, 4, 8),
                        pair[:, :, :, None].expand(B, N, N, 4, 4), pair.transpose(1, 2)[:, :, :, None].expand(B, N, N, 4, 4), typ,
                        torch.full((B, N, N, 4, 1), math.log(n) / 7), torch.full((B, N, N, 4, 1), math.log(N) / 3)], -1)
-        h = s.inp(x)
+        if V is None: h = s.inp(x)
+        else:
+            v = torch.cat([V[:, :, None].expand(B, N, N, 2), V[:, None].expand(B, N, N, 2)], -1)[:, :, :, None].expand(B, N, N, 4, 4)
+            h = s.inp[1:](s.inp[0](x) + s.act(v))
         for m in s.mix:                                                         # each link looks at its pair, its target, its source and the market
             z = torch.cat([h, h.mean(3, True).expand_as(h), h.amax((2, 3), True).expand_as(h), h.mean((1, 3), True).expand_as(h), h.mean((1, 2, 3), True).expand_as(h)], -1)
             h = h + m(z)
         return s.out(h)[..., 0]                                                  # B,target,source,kind: log-odds
 
-    def probs(s, R):
-        with torch.no_grad(): e, A, p, n, t = evidence(R); return torch.sigmoid(s(e, A, p, n)), t
+    def probs(s, R, V=None):
+        with torch.no_grad(): e, A, p, n, t = evidence(R); return torch.sigmoid(s(e, A, p, n, V)), t
